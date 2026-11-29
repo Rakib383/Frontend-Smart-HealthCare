@@ -44,13 +44,18 @@ export const queryRagAction = async (query: string): Promise<RagQueryResult> => 
                 answer = JSON.stringify(answer, null, 2);
             }
         }
-        const sources =
-            100 - Number(await response?.data?.sources[0]?.similarity) * 100;
+        const bestDoctorMatch = response?.data?.sources
+            ?.filter((source: any) => source.sourceType === "DOCTOR")
+            .map((source: any) => Number(source.similarity))
+            .find((similarity: number) => Number.isFinite(similarity));
+        const sources = bestDoctorMatch === undefined
+            ? ""
+            : `${(bestDoctorMatch * 100).toFixed(2)}% doctor data match`;
 
         return {
             success: true,
             answer: answer as string,
-            sources: `${(sources).toFixed(2)}% matched`,
+            sources,
         };
     } catch (error) {
         console.log(error);

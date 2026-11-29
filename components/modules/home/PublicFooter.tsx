@@ -40,6 +40,7 @@ const PublicFooter = () => (
           <ul className="mt-4 space-y-3 text-sm">
             <li><Link href="/privacy-policy" className={footerLinkClass}>Privacy Policy</Link></li>
             <li><Link href="/terms-of-service" className={footerLinkClass}>Terms of Service</Link></li>
+            <li><Link href="/refund-cancellation-policy" className={footerLinkClass}>Refund &amp; Cancellation Policy</Link></li>
             <li><Link href="/cookie-policy" className={footerLinkClass}>Cookie Policy</Link></li>
           </ul>
         </div>

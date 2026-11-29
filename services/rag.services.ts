@@ -18,9 +18,9 @@ export interface IRagSource {
 }
 
 export interface IRagQueryData {
-    answer: any,
+    answer: string | Record<string, unknown>,
     sources: IRagSource[],
-    contextUsed: string,
+    contextUsed: boolean,
 }
 
 export interface IIngestDoctorsData {

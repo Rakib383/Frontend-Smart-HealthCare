@@ -23,10 +23,21 @@ type ChatMessage = {
 }
 
 const suggestedQueries = [
-  "Neurologist in Dhaka",
+  "What can cause a headache?",
   "Find a cardiologist",
   "How do I book an appointment?",
 ]
+
+const renderAssistantContent = (content: string) =>
+  content.split(/(\*\*[^*]+\*\*)/g).map((part, index) =>
+    part.startsWith("**") && part.endsWith("**") ? (
+      <strong key={index} className="font-semibold">
+        {part.slice(2, -2)}
+      </strong>
+    ) : (
+      part
+    ),
+  )
 
 const AIAssistantWidget = () => {
   const [isOpen, setIsOpen] = useState(false)
@@ -42,11 +53,17 @@ const AIAssistantWidget = () => {
   ])
   const nextMessageId = useRef(1)
   const messageEndRef = useRef<HTMLDivElement>(null)
+  const latestAssistantMessageRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (isOpen) {
-      messageEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" })
+      const lastMessage = messages[messages.length - 1]
+      if (!isSending && lastMessage?.role === "assistant" && messages.length > 1) {
+        latestAssistantMessageRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+      } else {
+        messageEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" })
+      }
       inputRef.current?.focus()
     }
   }, [isOpen, messages, isSending])
@@ -142,18 +159,27 @@ const AIAssistantWidget = () => {
             aria-relevant="additions"
             aria-label="Chat messages"
           >
-            {messages.map((message) => (
+            {messages.map((message, index) => (
               <div
                 key={message.id}
+                ref={
+                  index === messages.length - 1 && message.role === "assistant"
+                    ? latestAssistantMessageRef
+                    : undefined
+                }
                 className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
               >
                 <div
                   className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-6 ${message.role === "user"
-                      ? "rounded-br-md bg-teal-700 text-white"
-                      : "rounded-bl-md border border-slate-200 bg-white text-slate-700"
+                    ? "rounded-br-md bg-teal-700 text-white"
+                    : "rounded-bl-md border border-slate-200 bg-white text-slate-700"
                     }`}
                 >
-                  <p className="whitespace-pre-wrap">{message.content}</p>
+                  <p className="whitespace-pre-wrap">
+                    {message.role === "assistant"
+                      ? renderAssistantContent(message.content)
+                      : message.content}
+                  </p>
                   {message.sources ? (
                     <p className="mt-2 border-t border-slate-200/70 pt-1.5 text-xs text-slate-500">
                       match: {message.sources}
@@ -218,7 +244,7 @@ const AIAssistantWidget = () => {
             </form>
             <p className="mt-2 flex items-center justify-center gap-1 text-[10px] text-slate-400">
               <ShieldCheck className="size-3" aria-hidden="true" />
-              AI responses may not replace professional medical advice.
+
             </p>
           </div>
         </section>
