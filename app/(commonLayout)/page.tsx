@@ -4,6 +4,7 @@ import CareConnectionBanner from "@/components/modules/home/CareConnectionBanner
 import PublicFooter from "@/components/modules/home/PublicFooter"
 import PublicNavbar from "@/components/modules/home/PublicNavbar"
 import PlatformStats from "@/components/modules/home/PlatformStats"
+import PatientReviews from "@/components/modules/home/PatientReviews"
 import Steps from "@/components/modules/home/Steps"
 import TopDoctors from "@/components/modules/home/TopDoctors"
 import WhyHealora from "@/components/modules/home/WhyHealora"
@@ -26,6 +27,7 @@ export default function HomePage() {
         <WhyHealora />
         <Steps />
         <AICareNavigation />
+        <PatientReviews />
         <CareConnectionBanner />
       </main>
       <PublicFooter />

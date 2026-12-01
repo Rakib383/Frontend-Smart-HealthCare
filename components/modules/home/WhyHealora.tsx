@@ -59,7 +59,7 @@ const WhyHealora = () => {
     <section
       id="why-healora"
       aria-labelledby="why-healora-title"
-      className="scroll-mt-24 bg-white px-4 py-3 sm:px-6 sm:py-4 lg:px-8 lg:py-5"
+      className="mx-auto max-w-[1600px] scroll-mt-24 bg-white px-4 py-3 sm:px-6 sm:py-4 lg:px-8 lg:py-5"
     >
       <div className="mx-auto grid max-w-[1600px] gap-8 rounded-2xl bg-[#e8f7f1] p-5 sm:gap-10 sm:p-8 lg:grid-cols-[minmax(0,0.94fr)_minmax(0,1fr)] lg:items-center lg:gap-10 lg:p-10 xl:gap-14 xl:p-12">
         <div className="min-w-0">

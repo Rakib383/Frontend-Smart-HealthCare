@@ -128,3 +128,19 @@
     @apply font-sans;
   }
 }
+
+.patient-reviews-track {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.patient-reviews-track::-webkit-scrollbar {
+  display: none;
+}
+
+.patient-reviews-track.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  user-select: none;
+}

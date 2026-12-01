@@ -7,7 +7,7 @@ const CareConnectionBanner = () => (
     aria-labelledby="care-connection-title"
     className="px-3 py-14 sm:px-5 sm:py-16 lg:py-20"
   >
-    <div className="relative mx-auto min-h-[26rem] max-w-[1600px] overflow-hidden rounded-3xl bg-emerald-950 sm:min-h-[30rem] lg:min-h-[34rem]">
+    <div className="relative mx-auto min-h-[26rem] max-w-[1540px] overflow-hidden rounded-3xl bg-emerald-950 sm:min-h-[30rem] lg:min-h-[34rem]">
       <picture className="absolute inset-0">
         <source
           media="(max-width: 767px)"

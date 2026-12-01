@@ -94,7 +94,7 @@ export default function DoctorBookingActions({
           Upcoming Available Timeslots
         </h2>
         <span
-          className={`rounded-full px-3 py-1 text-xs font-semibold ${
+          className={`rounded-full px-3 py-1 text-center text-xs font-semibold ${
             hasAvailableSlots
               ? "bg-teal-50 text-teal-700"
               : "bg-slate-100 text-slate-500"
@@ -104,7 +104,7 @@ export default function DoctorBookingActions({
             ? "Unavailable"
             : hasAvailableSlots
             ? `${availableSlots.length} slot${availableSlots.length === 1 ? "" : "s"} open`
-            : "No slots"}
+            : "Currently unavailable"}
         </span>
       </div>
 
@@ -179,8 +179,7 @@ export default function DoctorBookingActions({
         </>
       ) : (
         <p className="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-          This doctor has no upcoming available timeslots right now. Please
-          check back later.
+          This doctor isn&apos;t available right now. Please check back later.
         </p>
       )}
 

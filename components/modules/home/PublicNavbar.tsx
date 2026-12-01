@@ -7,8 +7,8 @@ import LogoutButton from "@/components/modules/Auth/LogoutButton"
 
 const navigationLinks = [
   { label: "Home", href: "/" },
+  { label: "Book Appointment", href: "/consultation" },
   { label: "How it works", href: "/#steps" },
-  { label: "Doctors", href: "/#doctors" },
   { label: "About", href: "/about" },
 ]
 
