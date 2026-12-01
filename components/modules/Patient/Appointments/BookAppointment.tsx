@@ -111,11 +111,17 @@ const DoctorChoice = ({
   </button>
 )
 
-const BookAppointment = () => {
+const BookAppointment = ({
+  initialDoctorId = "",
+  initialScheduleId = "",
+}: {
+  initialDoctorId?: string
+  initialScheduleId?: string
+}) => {
   const queryClient = useQueryClient()
   const [doctorSearch, setDoctorSearch] = useState("")
-  const [selectedDoctorId, setSelectedDoctorId] = useState("")
-  const [selectedScheduleId, setSelectedScheduleId] = useState("")
+  const [selectedDoctorId, setSelectedDoctorId] = useState(initialDoctorId)
+  const [selectedScheduleId, setSelectedScheduleId] = useState(initialScheduleId)
   const [paymentChoice, setPaymentChoice] = useState<PaymentChoice>("PAY_NOW")
   const [bookingError, setBookingError] = useState("")
   const [bookingSuccess, setBookingSuccess] = useState("")

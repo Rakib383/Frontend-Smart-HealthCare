@@ -93,9 +93,18 @@ const scheduleSchema = z.object({
 
 const getErrorMessage = (error: unknown) => {
   if (axios.isAxiosError<{ message?: string }>(error)) {
-    return error.response?.data?.message ?? "We couldn’t save the schedule. Please try again."
+    const responseMessage = error.response?.data?.message
+    if (responseMessage) return responseMessage
+    if (error.code === "ECONNABORTED" || error.code === "ETIMEDOUT") {
+      return "Creating these slots took too long. Try a shorter date range and try again."
+    }
+    if (!error.response) {
+      return "Could not connect to the schedule service. Check your connection and try again."
+    }
   }
-  return "We couldn’t save the schedule. Please try again."
+  return error instanceof Error
+    ? error.message
+    : "We couldn’t save the schedule. Please try again."
 }
 
 const ScheduleDialog = ({ schedule, open, onOpenChange }: ScheduleDialogProps) => {
@@ -186,6 +195,7 @@ const ScheduleDialog = ({ schedule, open, onOpenChange }: ScheduleDialogProps) =
           type={type}
           value={values[field]}
           onChange={(event) => updateField(field, event.target.value)}
+          disabled={mutation.isPending}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `schedule-${field}-error` : undefined}
         />
@@ -196,7 +206,10 @@ const ScheduleDialog = ({ schedule, open, onOpenChange }: ScheduleDialogProps) =
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-xl">
+      <DialogContent
+        className="sm:max-w-xl"
+        closeButtonDisabled={mutation.isPending}
+      >
         <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
           <DialogHeader className="pr-14">
             <DialogTitle>{isEditing ? "Edit schedule slot" : "Create schedules"}</DialogTitle>
@@ -226,7 +239,13 @@ const ScheduleDialog = ({ schedule, open, onOpenChange }: ScheduleDialogProps) =
               Cancel
             </Button>
             <Button type="submit" disabled={mutation.isPending}>
-              {mutation.isPending ? "Saving..." : isEditing ? "Save changes" : "Create slots"}
+              {mutation.isPending
+                ? isEditing
+                  ? "Saving..."
+                  : "We are creating the slots, please wait..."
+                : isEditing
+                  ? "Save changes"
+                  : "Create slots"}
             </Button>
           </DialogFooter>
         </form>

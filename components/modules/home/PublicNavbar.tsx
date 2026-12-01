@@ -9,7 +9,7 @@ const navigationLinks = [
   { label: "Home", href: "/" },
   { label: "How it works", href: "/#steps" },
   { label: "Doctors", href: "/#doctors" },
-  { label: "Diagnostics", href: "/diagnostics" },
+  { label: "About", href: "/about" },
 ]
 
 const PublicNavbar = async () => {

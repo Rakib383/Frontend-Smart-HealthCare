@@ -31,7 +31,7 @@ const PublicFooter = () => (
             <li><Link href="/#steps" className={footerLinkClass}>How it works</Link></li>
             <li><Link href="/#doctors" className={footerLinkClass}>Top doctors</Link></li>
             <li><Link href="/consultation" className={footerLinkClass}>Consultation</Link></li>
-            <li><Link href="/diagnostics" className={footerLinkClass}>Diagnostics</Link></li>
+            <li><Link href="/about" className={footerLinkClass}>About</Link></li>
           </ul>
         </div>
 

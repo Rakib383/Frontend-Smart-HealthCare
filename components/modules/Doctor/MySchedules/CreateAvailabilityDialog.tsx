@@ -62,8 +62,9 @@ const CreateAvailabilityDialog = ({
       const response = await getSchedules(new URLSearchParams({
         page: String(pageParam),
         limit: String(PAGE_SIZE),
+        "startDateTime[gte]": new Date().toISOString(),
         sortBy: "startDateTime",
-        sortOrder: "desc",
+        sortOrder: "asc",
       }).toString())
       const now = Date.now()
       return {
@@ -170,9 +171,15 @@ const CreateAvailabilityDialog = ({
                 </label>
               ))
             ) : slots.length === 0 ? (
-              <p className="p-3 text-sm text-muted-foreground">
-                No unassigned future time slots are available. Contact an administrator to add schedule slots.
-              </p>
+              availableSlotsQuery.hasNextPage ? (
+                <p className="p-3 text-sm text-muted-foreground">
+                  No unassigned slots on this page. Load more future slots to continue.
+                </p>
+              ) : (
+                <p className="p-3 text-sm text-muted-foreground">
+                  No unassigned future time slots are available. Contact an administrator to add schedule slots.
+                </p>
+              )
             ) : (
               <p className="p-3 text-sm text-muted-foreground">No time slots match your search.</p>
             )}
