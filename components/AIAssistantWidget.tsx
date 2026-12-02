@@ -23,9 +23,10 @@ type ChatMessage = {
 }
 
 const suggestedQueries = [
-  "What can cause a headache?",
+  "Find a dermatologist",
   "Find a cardiologist",
   "How do I book an appointment?",
+
 ]
 
 const renderAssistantContent = (content: string) =>

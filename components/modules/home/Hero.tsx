@@ -27,7 +27,7 @@ const Hero = () => (
             srcSet="/images/consultation-hero-mobile.png"
           />
           <Image
-            src="/images/consultation-hero.jpg"
+            src="/images/consultation-hero.png"
             alt="A doctor consulting with a patient in a clinic"
             width={1680}
             height={768}

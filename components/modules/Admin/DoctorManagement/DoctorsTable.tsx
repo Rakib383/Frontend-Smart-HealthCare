@@ -30,7 +30,6 @@ import { getDoctorColumns } from "./doctorsColumns"
 
 interface DoctorFilterValues {
   gender: string;
-  experience: string;
   specialtyTitles: string[];
   minimumFee: string;
   maximumFee: string;
@@ -45,9 +44,8 @@ interface DoctorFiltersProps extends DoctorFilterValues {
   onClear: () => void;
 }
 
-const DoctorFilters = ({ gender, experience, specialtyTitles, minimumFee, maximumFee, isLoading, specialties, specialtiesLoading, specialtiesError, onApply, onClear }: DoctorFiltersProps) => {
+const DoctorFilters = ({ gender, specialtyTitles, minimumFee, maximumFee, isLoading, specialties, specialtiesLoading, specialtiesError, onApply, onClear }: DoctorFiltersProps) => {
   const [genderFilter, setGenderFilter] = useState(gender);
-  const [experienceFilter, setExperienceFilter] = useState(experience);
   const [specialtyFilter, setSpecialtyFilter] = useState(specialtyTitles);
   const [isSpecialtyMenuOpen, setIsSpecialtyMenuOpen] = useState(false);
   const [minimumFeeFilter, setMinimumFeeFilter] = useState(minimumFee);
@@ -67,7 +65,6 @@ const DoctorFilters = ({ gender, experience, specialtyTitles, minimumFee, maximu
     setFeeRangeError("");
     onApply({
       gender: genderFilter,
-      experience: experienceFilter,
       specialtyTitles: specialtyFilter,
       minimumFee: minimumFeeFilter,
       maximumFee: maximumFeeFilter,
@@ -88,19 +85,6 @@ const DoctorFilters = ({ gender, experience, specialtyTitles, minimumFee, maximu
           <option value="FEMALE">Female</option>
           <option value="MALE">Male</option>
         </select>
-      </label>
-
-      <label className="flex min-w-40 flex-col gap-1.5 text-sm font-medium">
-        <span>Experience greater than</span>
-        <Input
-          aria-label="Filter by minimum experience in years"
-          type="number"
-          min="0"
-          step="1"
-          placeholder="Years"
-          value={experienceFilter}
-          onChange={(event) => setExperienceFilter(event.target.value)}
-        />
       </label>
 
       <div className="flex min-w-48 flex-col gap-1.5">
@@ -266,11 +250,10 @@ const DoctorsTable = ({queryString,queryParamsObject}:{queryString:string;queryP
     },
   });
 
-  const handleApplyFilters = ({ gender, experience, specialtyTitles, minimumFee, maximumFee }: DoctorFilterValues) => {
+  const handleApplyFilters = ({ gender, specialtyTitles, minimumFee, maximumFee }: DoctorFilterValues) => {
     const params = new URLSearchParams(searchParams.toString());
     const filters = [
       ["gender", gender],
-      ["experience[gt]", experience],
       ["appointmentFee[gte]", minimumFee],
       ["appointmentFee[lte]", maximumFee],
     ] as const;
@@ -283,6 +266,7 @@ const DoctorsTable = ({queryString,queryParamsObject}:{queryString:string;queryP
       }
     });
 
+    params.delete("experience[gt]");
     params.delete("specialties.specialty.title");
     specialtyTitles.forEach((title) => params.append("specialties.specialty.title", title));
 
@@ -319,18 +303,16 @@ const DoctorsTable = ({queryString,queryParamsObject}:{queryString:string;queryP
   const genderFilter = requestedGenderFilter === "MALE" || requestedGenderFilter === "FEMALE"
     ? requestedGenderFilter
     : "";
-  const experienceFilter = searchParams.get("experience[gt]") ?? "";
   const specialtyFilter = searchParams.getAll("specialties.specialty.title");
   const minimumFeeFilter = searchParams.get("appointmentFee[gte]") ?? "";
   const maximumFeeFilter = searchParams.get("appointmentFee[lte]") ?? "";
-  const filterStateKey = JSON.stringify([genderFilter, experienceFilter, specialtyFilter, minimumFeeFilter, maximumFeeFilter]);
+  const filterStateKey = JSON.stringify([genderFilter, specialtyFilter, minimumFeeFilter, maximumFeeFilter]);
   const specialtyOptions = specialtiesResponse?.data ?? [];
   const filtersToolbar = (
     <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <DoctorFilters
         key={filterStateKey}
         gender={genderFilter}
-        experience={experienceFilter}
         specialtyTitles={specialtyFilter}
         minimumFee={minimumFeeFilter}
         maximumFee={maximumFeeFilter}

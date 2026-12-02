@@ -18,7 +18,7 @@ const principles = [
     description:
       "We envision a future where everyone can access quality healthcare without unnecessary complexity. Through innovation and connected healthcare services, we aim to make better care more accessible to all.",
     icon: Lightbulb,
-    image: "/images/why-healora-team.jpg",
+    image: "/images/why-healora-vision.jpg",
     imageAlt: "A team of healthcare professionals",
   },
   {
@@ -27,7 +27,7 @@ const principles = [
     description:
       "Our mission is to simplify the healthcare journey by connecting patients with trusted doctors, streamlining appointments, and providing intelligent assistance when it matters.",
     icon: Target,
-    image: "/images/why-healora-family.jpg",
+    image: "/images/why-healora-mission.jpg",
     imageAlt: "A mother and child visiting a healthcare professional",
   },
   {
@@ -36,7 +36,7 @@ const principles = [
     description:
       "We are committed to creating a secure, reliable, and user-friendly healthcare experience. Every feature we build is designed to support patients, empower healthcare professionals, and make healthcare management easier.",
     icon: HeartHandshake,
-    image: "/images/why-healora-care.jpg",
+    image: "/images/why-healora-commitment.jpg",
     imageAlt: "A doctor listening to and caring for an older patient",
   },
 ]

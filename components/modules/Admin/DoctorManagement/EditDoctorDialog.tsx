@@ -239,7 +239,7 @@ const EditDoctorDialog = ({
                     <label className="space-y-1.5 text-sm font-medium">
                       Email
                       <Input value={doctor?.email ?? ""} readOnly aria-describedby="edit-doctor-email-note" />
-                      <span id="edit-doctor-email-note" className="text-xs font-normal text-muted-foreground">Email changes are not supported by this API.</span>
+                      <span id="edit-doctor-email-note" className="text-xs font-normal text-muted-foreground">This email address can’t be changed here.</span>
                     </label>
                     <label className="space-y-1.5 text-sm font-medium">
                       Contact number *
