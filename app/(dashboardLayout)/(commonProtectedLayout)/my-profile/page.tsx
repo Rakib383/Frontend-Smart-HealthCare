@@ -5,6 +5,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { CalendarDays, Mail, MapPin, Phone, ShieldCheck, UserRound } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import ProfileEditor from "@/components/modules/Profile/ProfileEditor"
 
 interface ProfileRecord {
   id?: string
@@ -14,6 +16,8 @@ interface ProfileRecord {
   status?: string
   emailVerified?: boolean
   createdAt?: string
+  image?: string | null
+  profilePhoto?: string | null
   contactNumber?: string | null
   address?: string | null
   patient?: ProfileRecord | null
@@ -55,6 +59,7 @@ const MyProfilePage = async () => {
   }
 
   const roleProfile = user.patient ?? user.doctor ?? user.admin
+  const profilePhoto = user.image ?? roleProfile?.profilePhoto ?? null
   const roleLabel = user.role?.toLowerCase().replaceAll("_", " ") ?? "user"
   const createdAt = user.createdAt
     ? new Intl.DateTimeFormat("en", { dateStyle: "long" }).format(new Date(user.createdAt))
@@ -64,19 +69,30 @@ const MyProfilePage = async () => {
     <div className="mx-auto max-w-4xl space-y-6">
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">My profile</h1>
-        <p className="text-sm text-muted-foreground">View your account and contact details.</p>
+        <p className="text-sm text-muted-foreground">View and manage your account and contact details.</p>
       </header>
 
       <Card>
         <CardHeader className="border-b">
-          <div className="flex items-center gap-4">
-            <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <UserRound className="size-7" aria-hidden="true" />
-            </span>
-            <div className="min-w-0">
-              <CardTitle className="truncate text-xl">{user.name ?? "Healora user"}</CardTitle>
-              <CardDescription className="mt-1 break-all">{user.email ?? "Email not available"}</CardDescription>
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-4">
+              <Avatar className="size-14">
+                <AvatarImage src={profilePhoto ?? undefined} alt={user.name ?? "Profile photo"} />
+                <AvatarFallback>
+                  <UserRound className="size-7" aria-hidden="true" />
+                </AvatarFallback>
+              </Avatar>
+              <div className="min-w-0">
+                <CardTitle className="truncate text-xl">{user.name ?? "Healora user"}</CardTitle>
+                <CardDescription className="mt-1 break-all">{user.email ?? "Email not available"}</CardDescription>
+              </div>
             </div>
+            <ProfileEditor
+              name={user.name ?? ""}
+              image={profilePhoto}
+              contactNumber={roleProfile?.contactNumber ?? null}
+              address={roleProfile?.address ?? null}
+            />
           </div>
         </CardHeader>
         <CardContent className="grid gap-3 pt-5 sm:grid-cols-2">
