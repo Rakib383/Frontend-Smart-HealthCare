@@ -12,7 +12,6 @@ const DoctorSchedulesManagementPage = async ({
   const queryParams = await searchParams
   const queryString = serializeManagementSearchParams({
     ...queryParams,
-    include: "doctor,schedule",
   })
   const queryClient = new QueryClient()
 
