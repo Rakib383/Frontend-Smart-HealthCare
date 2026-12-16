@@ -135,7 +135,7 @@ const ScheduleDialog = ({ schedule, open, onOpenChange }: ScheduleDialogProps) =
         title: isEditing ? "Schedule updated" : "Schedule created",
         description: isEditing
           ? "The time slot has been updated."
-          : `${createdCount ?? 0} half-hour time slots created. Existing slots were skipped.`,
+          : `${createdCount ?? 0} half-hour time slots created.`,
         type: "success",
       })
     },

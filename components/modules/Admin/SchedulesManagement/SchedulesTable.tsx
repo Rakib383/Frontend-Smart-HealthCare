@@ -73,10 +73,6 @@ const SchedulesTable = ({ queryString, queryParams }: SchedulesTableProps) => {
         columns={scheduleColumns}
         data={schedules}
         actions={{
-          onEdit: (schedule) => {
-            setScheduleToEdit(schedule)
-            setScheduleDialogOpen(true)
-          },
           onDelete: setScheduleToDelete,
         }}
         emptyMessage="No schedule slots found."

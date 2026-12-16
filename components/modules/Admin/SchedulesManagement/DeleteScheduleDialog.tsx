@@ -55,7 +55,7 @@ const DeleteScheduleDialog = ({ schedule, open, onOpenChange }: DeleteScheduleDi
       onOpenChange(false)
       toast.add({
         title: "Schedule slot deleted",
-        description: "The selected slot and any linked availability or appointments were removed.",
+        description: "The unused schedule slot was removed.",
         type: "success",
       })
     },
@@ -74,7 +74,7 @@ const DeleteScheduleDialog = ({ schedule, open, onOpenChange }: DeleteScheduleDi
         <AlertDialogHeader>
           <AlertDialogTitle>Delete schedule slot?</AlertDialogTitle>
           <AlertDialogDescription>
-            Delete <strong>{schedule ? formatSlot(schedule) : "this schedule slot"}</strong>? This permanently deletes the slot, any doctor availability linked to it, and any appointments assigned to it. This cannot be undone.
+            Delete <strong>{schedule ? formatSlot(schedule) : "this schedule slot"}</strong>? A slot cannot be deleted if it has a booked appointment or an active appointment status. Cancel the related appointment first, then try deleting this slot again.
           </AlertDialogDescription>
         </AlertDialogHeader>
         {formError && (

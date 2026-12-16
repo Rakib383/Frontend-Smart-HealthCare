@@ -5,14 +5,12 @@ import {
 } from "@/app/_actions/rag.action"
 import { Button } from "@/components/ui/button"
 import {
-  Bot,
   LoaderCircle,
-  MessageCircle,
   ShieldCheck,
   Send,
-  Sparkles,
   X,
 } from "lucide-react"
+import Image from "next/image"
 import { FormEvent, useEffect, useRef, useState } from "react"
 
 type ChatMessage = {
@@ -131,7 +129,13 @@ const AIAssistantWidget = () => {
           <header className="flex items-center justify-between gap-3 bg-teal-800 px-4 py-3.5 text-white">
             <div className="flex min-w-0 items-center gap-3">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/15">
-                <Bot className="size-6" aria-hidden="true" />
+                <Image
+                  src="/images/ai-doctor.png"
+                  alt=""
+                  width={40}
+                  height={40}
+                  className="size-full rounded-full object-cover"
+                />
               </span>
               <div className="min-w-0">
                 <h2 className="truncate text-sm font-semibold">AI Health Assistant</h2>
@@ -257,18 +261,24 @@ const AIAssistantWidget = () => {
         aria-label={isOpen ? "Close AI assistant" : "Open AI assistant"}
         aria-expanded={isOpen}
         onClick={() => setIsOpen((open) => !open)}
-        className="size-14 rounded-full bg-teal-700 text-white shadow-lg shadow-teal-900/25 transition-transform hover:scale-105 hover:bg-teal-800 [&_svg:not([class*='size-'])]:size-6"
+        className={isOpen
+          ? "size-16 rounded-full bg-teal-700 p-0 text-white shadow-lg shadow-teal-900/25 hover:bg-teal-800"
+          : "ai-assistant-launcher size-[78px] rounded-full border-4 border-[#5ee9b5] bg-[#5ee9b5] p-0 text-white shadow-lg transition-transform hover:scale-105 hover:bg-[#4bd5a2]"
+        }
       >
         {isOpen ? (
           <X className="size-6" aria-hidden="true" />
         ) : (
-          <>
-            <MessageCircle className="size-6" aria-hidden="true" />
-            <Sparkles
-              className="absolute right-2 top-2 size-3.5 text-teal-100"
-              aria-hidden="true"
+          <span className="relative size-[70px] shrink-0 overflow-hidden rounded-full bg-[#eeeeee]">
+            <Image
+              src="/images/ai-doctor.png"
+              alt="Open AI doctor assistant"
+              fill
+              sizes="70px"
+              priority
+              className="object-contain"
             />
-          </>
+          </span>
         )}
       </Button>
     </div>

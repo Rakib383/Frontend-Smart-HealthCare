@@ -85,7 +85,7 @@ const LoginForm = ({ redirectPath }: LoginFormParams) => {
 
 
     return (
-        <main className="flex min-h-dvh items-center justify-center bg-[#e8f7f1] px-4 py-10 sm:px-6">
+        <main className="flex items-center justify-center bg-[#e8f7f1] px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
             <Card className="mx-auto mt-0 w-full max-w-md border border-emerald-900/10 bg-white shadow-xl shadow-emerald-950/10">
                 <CardHeader className="gap-2">
                     <span className="flex size-11 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800">
