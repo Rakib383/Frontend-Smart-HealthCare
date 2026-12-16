@@ -26,7 +26,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
 import { format } from "date-fns"
-import { CalendarClock, CalendarDays, CheckCircle2, Clock3, Search, UserRound, XCircle } from "lucide-react"
+import { CalendarClock, CalendarDays, CheckCircle2, Clock3, Search, XCircle } from "lucide-react"
 import { useMemo, useState } from "react"
 
 const EMPTY_APPOINTMENTS: IDoctorAppointment[] = []
@@ -75,6 +75,13 @@ const isAppointmentStatus = (value: string | null): value is AppointmentStatus =
   || value === "COMPLETED"
   || value === "CANCELED"
 
+const canCancelAppointment = (appointment: IDoctorAppointment) => {
+  const startTime = new Date(appointment.schedule.startDateTime).getTime()
+  return appointment.status === "SCHEDULED"
+    && !Number.isNaN(startTime)
+    && Date.now() < startTime
+}
+
 const DoctorsAppointments = () => {
   const queryClient = useQueryClient()
   const [search, setSearch] = useState("")
@@ -100,14 +107,16 @@ const DoctorsAppointments = () => {
       return response
     },
     onSuccess: async (_response, variables) => {
-      await queryClient.invalidateQueries({ queryKey: ["doctor-appointments"] })
       setAppointmentToCancel(null)
       setActionError("")
       toast.add({
+        id: `appointment-status-${_response.data.id}`,
         title: "Appointment updated",
         description: `Status changed to ${statusLabels[variables.status].toLowerCase()}.`,
         type: "success",
+        timeout: 6000,
       })
+      await queryClient.invalidateQueries({ queryKey: ["doctor-appointments"] })
     },
     onError: (error) => {
       setActionError(getErrorMessage(error))
@@ -291,24 +300,35 @@ const DoctorsAppointments = () => {
                       <div className="flex flex-col gap-2 border-t pt-3 sm:flex-row sm:justify-end">
                         {appointment.status === "SCHEDULED" && (
                           <>
-                            <Button
-                              type="button"
+                            <Select
+                              value=""
                               disabled={statusMutation.isPending}
-                              onClick={() => {
+                              onValueChange={(status) => {
+                                if (status !== "INPROGRESS" && status !== "COMPLETED") return
                                 setActionError("")
                                 statusMutation.mutate({
                                   appointmentId: appointment.id,
-                                  status: "INPROGRESS",
+                                  status,
                                 })
                               }}
                             >
-                              <UserRound aria-hidden="true" />
-                              Start visit
-                            </Button>
+                              <SelectTrigger
+                                aria-label="Update appointment status"
+                                className="h-9 w-full border-primary bg-primary px-3 text-primary-foreground shadow-sm hover:bg-primary/90 data-placeholder:text-primary-foreground [&_svg]:text-primary-foreground sm:w-44"
+                                disabled={statusMutation.isPending}
+                              >
+                                <SelectValue placeholder="Update status" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="INPROGRESS">Mark in progress</SelectItem>
+                                <SelectItem value="COMPLETED">Mark completed</SelectItem>
+                              </SelectContent>
+                            </Select>
                             <Button
                               type="button"
                               variant="outline"
-                              disabled={statusMutation.isPending}
+                              disabled={statusMutation.isPending || !canCancelAppointment(appointment)}
+                              title={!canCancelAppointment(appointment) ? "Cancellation closes at the appointment start time" : undefined}
                               onClick={() => {
                                 setActionError("")
                                 setAppointmentToCancel(appointment)

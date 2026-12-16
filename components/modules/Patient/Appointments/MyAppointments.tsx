@@ -7,6 +7,15 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { toast } from "@/components/ui/toast"
+import {
   getMyAppointments,
   initiateAppointmentPayment,
   verifyAppointmentPayment,
@@ -14,10 +23,11 @@ import {
   type AppointmentStatus,
   type IPatientAppointment,
 } from "@/services/appointment.services"
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { createReview, updateReview } from "@/services/review.services"
 import axios from "axios"
 import { format } from "date-fns"
-import { CalendarClock, CalendarPlus, CheckCircle2, Clock3, CreditCard, RefreshCw } from "lucide-react"
+import { CalendarClock, CalendarPlus, CheckCircle2, Clock3, CreditCard, RefreshCw, Star } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useMemo, useRef, useState } from "react"
 
@@ -81,9 +91,14 @@ const MyAppointments = ({
   paymentId: string | null
   checkoutSessionId: string | null
 }) => {
+  const queryClient = useQueryClient()
   const [search, setSearch] = useState("")
   const [statusFilter, setStatusFilter] = useState<"ALL" | AppointmentStatus>("ALL")
   const [paymentError, setPaymentError] = useState("")
+  const [reviewAppointment, setReviewAppointment] = useState<IPatientAppointment | null>(null)
+  const [reviewRating, setReviewRating] = useState(5)
+  const [reviewComment, setReviewComment] = useState("")
+  const [reviewError, setReviewError] = useState("")
   const paymentConfirmationStartedAt = useRef<number | null>(null)
   useEffect(() => {
     paymentConfirmationStartedAt.current = paymentSuccess ? Date.now() : null
@@ -158,6 +173,49 @@ const MyAppointments = ({
         return new Date(left.schedule.startDateTime).getTime() - new Date(right.schedule.startDateTime).getTime()
       })
   }, [appointments, search, statusFilter, paymentSuccess, paymentAppointmentId])
+
+  const openReviewDialog = (appointment: IPatientAppointment) => {
+    const existingReview = appointment.review
+    setReviewAppointment(appointment)
+    setReviewRating(existingReview?.rating ?? 5)
+    setReviewComment(existingReview?.comment ?? "")
+    setReviewError("")
+  }
+
+  const reviewMutation = useMutation({
+    mutationFn: () => {
+      if (!reviewAppointment) throw new Error("Select an appointment to review.")
+      if (!reviewComment.trim()) throw new Error("Please add a written review.")
+
+      const existingReview = reviewAppointment.review
+      const payload = {
+        rating: reviewRating,
+        comment: reviewComment.trim(),
+      }
+
+      return existingReview
+        ? updateReview(existingReview.id, payload)
+        : createReview({
+            appointmentId: reviewAppointment.id,
+            ...payload,
+          })
+    },
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["patient-appointments"] }),
+        queryClient.invalidateQueries({ queryKey: ["doctor-reviews"] }),
+      ])
+      setReviewAppointment(null)
+      setReviewError("")
+      toast.add({
+        title: "Review saved",
+        description: "Thank you for sharing your experience.",
+        type: "success",
+        timeout: 6000,
+      })
+    },
+    onError: (error) => setReviewError(getErrorMessage(error)),
+  })
 
   const paymentMutation = useMutation({
     mutationFn: initiateAppointmentPayment,
@@ -387,12 +445,116 @@ const MyAppointments = ({
                       </Button>
                     </div>
                   )}
+
+                  {appointment.status === "COMPLETED"
+                    && appointment.paymentStatus === "PAID"
+                    && Boolean(appointment.prescription) && (
+                      <div className="flex justify-end border-t pt-3">
+                        {appointment.review ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => openReviewDialog(appointment)}
+                          >
+                            Edit review
+                          </Button>
+                        ) : (
+                          <Button
+                            type="button"
+                            size="sm"
+                            onClick={() => openReviewDialog(appointment)}
+                          >
+                            Leave a review
+                          </Button>
+                        )}
+                      </div>
+                    )}
                 </CardContent>
               </Card>
             ))}
           </div>
         )}
       </section>
+
+      <Dialog
+        open={reviewAppointment !== null}
+        onOpenChange={(open) => {
+          if (!open && !reviewMutation.isPending) setReviewAppointment(null)
+        }}
+      >
+        <DialogContent className="sm:max-w-lg" closeButtonDisabled={reviewMutation.isPending}>
+          <DialogHeader>
+            <DialogTitle>
+              {reviewAppointment?.review
+                ? "Edit your review"
+                : "Leave a review"}
+            </DialogTitle>
+            <DialogDescription>
+              {reviewAppointment
+                ? `Share your experience with ${reviewAppointment.doctor.name}.`
+                : "Share your experience."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-5 px-6 py-5">
+            {reviewError && (
+              <Alert variant="destructive">
+                <AlertDescription>{reviewError}</AlertDescription>
+              </Alert>
+            )}
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-medium">Rating</legend>
+              <div className="flex items-center gap-1" role="radiogroup" aria-label="Review rating">
+                {[1, 2, 3, 4, 5].map((rating) => (
+                  <button
+                    key={rating}
+                    type="button"
+                    role="radio"
+                    aria-checked={reviewRating === rating}
+                    onClick={() => setReviewRating(rating)}
+                    className="rounded-md p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <Star
+                      className={`size-7 ${rating <= reviewRating ? "fill-amber-400 text-amber-500" : "text-muted-foreground/30"}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <label className="block space-y-2">
+              <span className="text-sm font-medium">Written review</span>
+              <textarea
+                value={reviewComment}
+                onChange={(event) => setReviewComment(event.target.value)}
+                placeholder="Tell others about your experience..."
+                className="min-h-28 w-full resize-none rounded-lg border border-input bg-transparent px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                maxLength={1000}
+              />
+            </label>
+          </div>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={reviewMutation.isPending}
+              onClick={() => setReviewAppointment(null)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={reviewMutation.isPending || !reviewComment.trim()}
+              onClick={() => {
+                setReviewError("")
+                reviewMutation.mutate()
+              }}
+            >
+              {reviewMutation.isPending ? "Saving..." : "Save review"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

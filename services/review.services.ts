@@ -43,3 +43,31 @@ export const getMyDoctorReviews = async () => {
     throw error
   }
 }
+
+export const getMyReviews = async () => {
+  try {
+    return await httpClient.get<IManagedReview[]>("/reviews/my-reviews")
+  } catch (error) {
+    console.error("Error fetching patient reviews:", error)
+    throw error
+  }
+}
+
+export interface ICreateReviewPayload {
+  appointmentId: string
+  rating: number
+  comment: string
+}
+
+export interface IUpdateReviewPayload {
+  rating?: number
+  comment?: string
+}
+
+export const createReview = async (payload: ICreateReviewPayload) => {
+  return await httpClient.post<IManagedReview>("/reviews", payload)
+}
+
+export const updateReview = async (reviewId: string, payload: IUpdateReviewPayload) => {
+  return await httpClient.patch<IManagedReview>(`/reviews/${encodeURIComponent(reviewId)}`, payload)
+}

@@ -4,14 +4,6 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import {
   bookAppointment,
@@ -32,7 +24,6 @@ import {
   CalendarClock,
   CalendarDays,
   Check,
-  CheckCircle2,
   CreditCard,
   MapPin,
   Search,
@@ -40,7 +31,8 @@ import {
   Wallet,
 } from "lucide-react"
 import Link from "next/link"
-import { useEffect, useMemo, useState } from "react"
+import { useRouter } from "next/navigation"
+import { useMemo, useState } from "react"
 
 type PaymentChoice = "PAY_NOW" | "PAY_LATER"
 type BookingStep = 1 | 2 | 3
@@ -174,6 +166,7 @@ const BookAppointment = ({
   initialScheduleId?: string
 }) => {
   const queryClient = useQueryClient()
+  const router = useRouter()
   const [step, setStep] = useState<BookingStep>(
     initialScheduleId && initialDoctorId ? 3 : initialDoctorId ? 2 : 1,
   )
@@ -182,18 +175,10 @@ const BookAppointment = ({
   const [selectedScheduleId, setSelectedScheduleId] = useState(initialScheduleId)
   const [paymentChoice, setPaymentChoice] = useState<PaymentChoice>("PAY_NOW")
   const [bookingError, setBookingError] = useState("")
-  const [bookingSuccess, setBookingSuccess] = useState("")
-  const [payLaterConfirmation, setPayLaterConfirmation] = useState<string | null>(null)
   const [slotPage, setSlotPage] = useState(0)
   const [hasNavigatedSlots, setHasNavigatedSlots] = useState(false)
   const isMobile = useIsMobile()
   const slotPageSize = isMobile ? 2 : 3
-
-  useEffect(() => {
-    if (!payLaterConfirmation) return
-    const timeoutId = window.setTimeout(() => setPayLaterConfirmation(null), 5000)
-    return () => window.clearTimeout(timeoutId)
-  }, [payLaterConfirmation])
 
   const doctorsQuery = useQuery({
     queryKey: ["appointment-booking-doctors"],
@@ -287,15 +272,7 @@ const BookAppointment = ({
         return
       }
 
-      if (paymentChoice === "PAY_NOW") {
-        setBookingSuccess("Your appointment is booked. Payment checkout wasn't available, but you can pay from My Appointments.")
-      } else {
-        setPayLaterConfirmation(
-          `Your appointment with ${selectedDoctor?.name ?? "your doctor"} is confirmed. You can pay later from My Appointments.`,
-        )
-      }
-      setSelectedScheduleId("")
-      setStep(1)
+      router.replace("/dashboard/my-appointments")
     },
     onError: async (error) => {
       setBookingError(getBookingErrorMessage(error))
@@ -309,7 +286,6 @@ const BookAppointment = ({
     setSlotPage(0)
     setHasNavigatedSlots(false)
     setBookingError("")
-    setBookingSuccess("")
   }
 
   const chooseSlot = (scheduleId: string) => {
@@ -332,28 +308,6 @@ const BookAppointment = ({
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <Dialog
-        open={Boolean(payLaterConfirmation)}
-        onOpenChange={(open) => {
-          if (!open) setPayLaterConfirmation(null)
-        }}
-      >
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader className="items-center border-b-0 px-8 pt-8 text-center">
-            <span className="mb-2 flex size-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-              <CheckCircle2 className="size-9" aria-hidden="true" />
-            </span>
-            <DialogTitle className="text-xl">Appointment booked!</DialogTitle>
-            <DialogDescription>{payLaterConfirmation}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="justify-center">
-            <Button className="w-full" onClick={() => setPayLaterConfirmation(null)}>
-              Done
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">Book an appointment</h1>
         <p className="text-sm text-muted-foreground">Complete each step to reserve your visit.</p>
@@ -364,18 +318,6 @@ const BookAppointment = ({
           <AlertDescription>{bookingError}</AlertDescription>
         </Alert>
       )}
-      {bookingSuccess && (
-        <Alert>
-          <CheckCircle2 aria-hidden="true" />
-          <AlertDescription className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <span>{bookingSuccess}</span>
-            <Link href="/dashboard/my-appointments" className="font-medium underline underline-offset-4">
-              View my appointments
-            </Link>
-          </AlertDescription>
-        </Alert>
-      )}
-
       <nav aria-label="Booking progress" className="rounded-xl border bg-background p-3 sm:p-4">
         <ol className="grid grid-cols-3">
           {stepItems.map((item, index) => {
@@ -712,7 +654,6 @@ const BookAppointment = ({
                 disabled={!canBook}
                 onClick={() => {
                   setBookingError("")
-                  setBookingSuccess("")
                   bookingMutation.mutate()
                 }}
               >

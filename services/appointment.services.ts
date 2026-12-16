@@ -43,6 +43,14 @@ export interface IPatientAppointment {
     startDateTime: string | Date
     endDateTime: string | Date
   }
+  prescription?: {
+    id: string
+  } | null
+  review?: {
+    id: string
+    rating: number
+    comment: string | null
+  } | null
 }
 
 export interface IDoctorAppointment {
@@ -161,7 +169,7 @@ export const changeAppointmentStatus = async (appointmentId: string, status: App
   try {
     return await httpClient.patch<IAppointmentStatusUpdate>(
       `/appointments/change-appointment-status/${encodeURIComponent(appointmentId)}`,
-      status,
+      { status },
     )
   } catch (error) {
     console.error("Error updating appointment status:", error)
