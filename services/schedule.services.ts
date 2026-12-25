@@ -1,6 +1,8 @@
 "use server"
 
+import axios from "axios"
 import { httpClient } from "@/lib/axios/httpClient"
+import type { ApiErrorResponse } from "@/types/api.types"
 import type {
   ICreateDoctorSchedulePayload,
   ICreateSchedulePayload,
@@ -72,6 +74,58 @@ export const getAvailableDoctorSchedules = async (doctorId: string) => {
   } catch (error) {
     console.error("Error fetching available appointment slots:", error)
     throw error
+  }
+}
+
+export type ReserveDoctorScheduleResult =
+  | { success: true; data: { reserved: boolean; expiresInSeconds: number } }
+  | { success: false; message: string; statusCode?: number }
+
+export const reserveAvailableDoctorSchedule = async (
+  doctorId: string,
+  scheduleId: string,
+): Promise<ReserveDoctorScheduleResult> => {
+  try {
+    const response = await httpClient.post<{ reserved: boolean; expiresInSeconds: number }>(
+      `/doctor-schedules/available/${encodeURIComponent(doctorId)}/${encodeURIComponent(scheduleId)}/reserve`,
+      {},
+    )
+
+    if (!response.success) {
+      return {
+        success: false,
+        message: response.message || "This appointment time is currently being selected.",
+      }
+    }
+
+    return { success: true, data: response.data }
+  } catch (error) {
+    if (axios.isAxiosError<ApiErrorResponse>(error)) {
+      return {
+        success: false,
+        statusCode: error.response?.status,
+        message:
+          error.response?.data?.message ??
+          "This appointment time is currently being selected. Please choose another available slot.",
+      }
+    }
+
+    return {
+      success: false,
+      message: "We couldn't hold this appointment slot right now. Please try again.",
+    }
+  }
+}
+
+export const releaseAvailableDoctorSchedule = async (doctorId: string, scheduleId: string) => {
+  try {
+    const response = await httpClient.delete<{ reserved: boolean }>(
+      `/doctor-schedules/available/${encodeURIComponent(doctorId)}/${encodeURIComponent(scheduleId)}/reserve`,
+    )
+    return { success: response.success }
+  } catch (error) {
+    console.error("Error releasing doctor schedule reservation:", error)
+    return { success: false }
   }
 }
 

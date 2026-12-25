@@ -223,6 +223,8 @@ export default async function ConsultationDoctorByIdPage({
             <DoctorBookingActions
               doctorId={doctor.id}
               isLoggedIn={Boolean(userInfo)}
+              currentUserId={typeof userInfo?.id === "string" ? userInfo.id : ""}
+              userRole={typeof userInfo?.role === "string" ? userInfo.role : ""}
               schedules={schedules}
               availabilityError={!schedulesResponse?.success}
             />

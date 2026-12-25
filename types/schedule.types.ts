@@ -19,6 +19,8 @@ export interface IDoctorSchedule {
   doctorId: string
   scheduleId: string
   isBooked: boolean
+  reserved?: boolean
+  reservedBy?: string | null
   createdAt: string | Date
   schedule: ISchedule
   doctor?: {
