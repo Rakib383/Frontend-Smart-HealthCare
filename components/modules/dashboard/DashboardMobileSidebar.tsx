@@ -14,16 +14,17 @@ interface DashboardMobileSidebarProps {
     userInfo: UserInfo;
     navItems: NavSection[];
     dashboardHome: string;
+    onNavigate?: () => void;
 }
 
 
-const DashboardMobileSidebar = ({ dashboardHome, navItems, userInfo }: DashboardMobileSidebarProps) => {
+const DashboardMobileSidebar = ({ dashboardHome, navItems, userInfo, onNavigate }: DashboardMobileSidebarProps) => {
     const pathname = usePathname()
     return (
         <div className="flex h-full flex-col overflow-y-auto">
             {/* Logo / Brand */}
             <div className="flex h-16 items-center border-b px-4">
-                <Link href={dashboardHome} className="inline-flex items-center rounded-lg p-2 transition-colors hover:bg-muted/60">
+                <Link href={dashboardHome} onClick={onNavigate} className="inline-flex items-center rounded-lg p-2 transition-colors hover:bg-muted/60">
                     <Image
                         src="/images/healora-logo.png"
                         alt="Healora"
@@ -58,6 +59,7 @@ const DashboardMobileSidebar = ({ dashboardHome, navItems, userInfo }: Dashboard
                                         <Link
                                             href={item.href}
                                             key={id}
+                                            onClick={onNavigate}
                                             className={cn(
                                                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all",
                                                 isActive

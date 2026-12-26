@@ -94,7 +94,9 @@ const scheduleSchema = z.object({
 const getErrorMessage = (error: unknown) => {
   if (axios.isAxiosError<{ message?: string }>(error)) {
     const responseMessage = error.response?.data?.message
-    if (responseMessage) return responseMessage
+    if (responseMessage && !/^request failed with status code/i.test(responseMessage)) {
+      return responseMessage
+    }
     if (error.code === "ECONNABORTED" || error.code === "ETIMEDOUT") {
       return "Creating these slots took too long. Try a shorter date range and try again."
     }
@@ -102,9 +104,10 @@ const getErrorMessage = (error: unknown) => {
       return "Could not connect to the schedule service. Check your connection and try again."
     }
   }
-  return error instanceof Error
-    ? error.message
-    : "We couldn’t save the schedule. Please try again."
+  if (error instanceof Error && error.message && !/^request failed with status code/i.test(error.message)) {
+    return error.message
+  }
+  return "We couldn’t save the schedule right now. Please check your dates and times and try again."
 }
 
 const ScheduleDialog = ({ schedule, open, onOpenChange }: ScheduleDialogProps) => {

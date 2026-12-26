@@ -21,12 +21,41 @@ export const getSchedules = async (queryString: string) => {
   }
 }
 
+const getScheduleMutationErrorMessage = (error: unknown, fallback: string) => {
+  if (axios.isAxiosError<ApiErrorResponse>(error)) {
+    const serverMessage = error.response?.data?.message
+    if (serverMessage && !/^request failed with status code/i.test(serverMessage)) {
+      return serverMessage
+    }
+    if (error.code === "ECONNABORTED" || error.code === "ETIMEDOUT") {
+      return "Creating these slots took too long. Try a shorter date range and try again."
+    }
+    if (!error.response) {
+      return "Could not connect to the schedule service. Check your connection and try again."
+    }
+    if (error.response.status === 409) {
+      return "Some of these schedule slots already exist. Try a different date or time range."
+    }
+    if (error.response.status === 400) {
+      return "Please check the selected dates and times and try again."
+    }
+  }
+  return fallback
+}
+
 export const createSchedules = async (payload: ICreateSchedulePayload) => {
   try {
     return await httpClient.post<ISchedule[]>("/schedules", payload)
   } catch (error) {
     console.error("Error creating schedules:", error)
-    throw error
+    return {
+      success: false,
+      message: getScheduleMutationErrorMessage(
+        error,
+        "We couldn't create these schedule slots right now. Please try again.",
+      ),
+      data: [] as ISchedule[],
+    }
   }
 }
 
@@ -35,7 +64,14 @@ export const updateSchedule = async (id: string, payload: IUpdateSchedulePayload
     return await httpClient.patch<ISchedule>(`/schedules/${encodeURIComponent(id)}`, payload)
   } catch (error) {
     console.error("Error updating schedule:", error)
-    throw error
+    return {
+      success: false,
+      message: getScheduleMutationErrorMessage(
+        error,
+        "We couldn't update this schedule slot right now. Please try again.",
+      ),
+      data: null as unknown as ISchedule,
+    }
   }
 }
 

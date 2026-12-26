@@ -85,8 +85,16 @@ const LoginForm = ({ redirectPath }: LoginFormParams) => {
 
 
     return (
-        <main className="flex items-center justify-center bg-[#e8f7f1] px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
-            <Card className="mx-auto mt-0 w-full max-w-md border border-emerald-900/10 bg-white shadow-xl shadow-emerald-950/10">
+        <main className="relative isolate flex items-center justify-center overflow-hidden bg-emerald-50 px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 -z-10 bg-[url('/images/auth-bg.png')] bg-cover bg-center bg-no-repeat hue-rotate-[-38deg] saturate-[0.88]"
+            />
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br from-emerald-600/20 via-teal-500/10 to-emerald-50/35"
+            />
+            <Card className="mx-auto mt-0 w-full max-w-md border border-emerald-900/10 bg-white/95 shadow-xl shadow-emerald-950/10 backdrop-blur-xs">
                 <CardHeader className="gap-2">
                     <span className="flex size-11 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800">
                         <Stethoscope className="size-5" aria-hidden="true" />

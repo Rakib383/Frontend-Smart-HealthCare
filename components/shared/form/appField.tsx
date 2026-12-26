@@ -55,7 +55,7 @@ export const AppField = ({
             </Label>
             <div className="relative">
                 {
-                    prepend && (<div className="absolute inset-y-0 left-0 items-center pl-3 pointer-events-none z-10">
+                    prepend && (<div className="absolute inset-y-0 left-0 z-10 flex items-center pl-3 pointer-events-none">
 
                         {
                             prepend
@@ -79,7 +79,8 @@ export const AppField = ({
                 aria-describedby={hasError ? `${field.name}-error`:undefined}
                 className={cn(prepend && "pl-10",
                     append && "pr-10",
-                    hasError && "border-destructive focus-visible:ring-destructive/20"
+                    hasError && "border-destructive focus-visible:ring-destructive/20",
+                    className
                 )}
                 />
                 
@@ -88,18 +89,18 @@ export const AppField = ({
                         {append}
                          </div>)
                 }
-
-                {
-                   hasError && (
-                    <p id={`${field.name}-error`}
-                    role="alert"
-                    className=" text-sm text-destructive"
-                    >
-                        {firstError}
-                    </p>
-                   ) 
-                }
             </div>
+
+            {
+               hasError && (
+                <p id={`${field.name}-error`}
+                role="alert"
+                className="mt-1 text-sm text-destructive"
+                >
+                    {firstError}
+                </p>
+               ) 
+            }
         </div>
     )
 }
