@@ -211,13 +211,13 @@ const BookAppointment = ({initialDoctorId = "",initialScheduleId = "",currentUse
           {STEP_ITEMS.map((item, index) => {
             const completed = step > item.number
             const active = step === item.number
-            const accessible =
-              item.number === 1 ||
-              (item.number === 2 && Boolean(selectedDoctor)) ||
-              (item.number === 3 && Boolean(selectedSlot))
 
             return (
-              <li key={item.number} className="relative flex flex-col items-center">
+              <li
+                key={item.number}
+                aria-current={active ? "step" : undefined}
+                className="relative flex flex-col items-center"
+              >
                 {index > 0 && (
                   <span
                     className={`absolute right-1/2 top-4 h-0.5 w-full ${
@@ -226,12 +226,7 @@ const BookAppointment = ({initialDoctorId = "",initialScheduleId = "",currentUse
                     aria-hidden="true"
                   />
                 )}
-                <button
-                  type="button"
-                  disabled={!accessible}
-                  onClick={() => goToStep(item.number)}
-                  className="relative z-10 flex flex-col items-center gap-1.5 disabled:cursor-default"
-                >
+                <div className="relative z-10 flex flex-col items-center gap-1.5 select-none">
                   <span
                     className={`flex size-8 items-center justify-center rounded-full text-sm font-semibold ${
                       completed
@@ -246,7 +241,7 @@ const BookAppointment = ({initialDoctorId = "",initialScheduleId = "",currentUse
                   <span className={`text-xs font-medium sm:text-sm ${active ? "text-emerald-700" : "text-muted-foreground"}`}>
                     {item.label}
                   </span>
-                </button>
+                </div>
               </li>
             )
           })}

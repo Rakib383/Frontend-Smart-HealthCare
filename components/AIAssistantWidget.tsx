@@ -262,19 +262,19 @@ const AIAssistantWidget = () => {
         aria-expanded={isOpen}
         onClick={() => setIsOpen((open) => !open)}
         className={isOpen
-          ? "size-16 rounded-full bg-teal-700 p-0 text-white shadow-lg shadow-teal-900/25 hover:bg-teal-800"
-          : "ai-assistant-launcher size-[78px] rounded-full border-4 border-[#5ee9b5] bg-[#5ee9b5] p-0 text-white shadow-lg transition-transform hover:scale-105 hover:bg-[#4bd5a2]"
+          ? "size-12 rounded-full bg-teal-700 p-0 text-white shadow-lg shadow-teal-900/25 hover:bg-teal-800 sm:size-16"
+          : "ai-assistant-launcher size-[56px] rounded-full border-[3px] border-[#5ee9b5] bg-[#5ee9b5] p-0 text-white shadow-lg transition-transform hover:scale-105 hover:bg-[#4bd5a2] sm:size-[78px] sm:border-4"
         }
       >
         {isOpen ? (
-          <X className="size-6" aria-hidden="true" />
+          <X className="size-5 sm:size-6" aria-hidden="true" />
         ) : (
-          <span className="relative size-[70px] shrink-0 overflow-hidden rounded-full bg-[#eeeeee]">
+          <span className="relative size-[50px] shrink-0 overflow-hidden rounded-full bg-[#eeeeee] sm:size-[70px]">
             <Image
               src="/images/ai-doctor.png"
               alt="Open AI doctor assistant"
               fill
-              sizes="70px"
+              sizes="(max-width: 639px) 50px, 70px"
               priority
               className="object-contain"
             />
