@@ -36,7 +36,7 @@ const LoginForm = ({ redirectPath }: LoginFormParams) => {
         {
             role: "Admin",
             email: "superadmin@mail.com",
-            password: "12345678",
+            password: "SuperAdmin@78",
             icon: ShieldCheck,
         },
         {

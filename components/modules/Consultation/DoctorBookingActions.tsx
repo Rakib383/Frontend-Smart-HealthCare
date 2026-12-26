@@ -94,8 +94,10 @@ export default function DoctorBookingActions({
     ? selectedScheduleId
     : visibleSlots.find((slot) => !isSlotHeldByOther(slot, currentUserId))?.scheduleId ?? ""
 
+  const isNonPatientUser = isLoggedIn && userRole !== "PATIENT"
+
   const handleBookAppointment = async () => {
-    if (!hasSelectableSlots || !currentSelection || isReserving) return
+    if (isNonPatientUser || !hasSelectableSlots || !currentSelection || isReserving) return
 
     if (!isLoggedIn) {
       const redirectPath = `/dashboard/book-appointments?${new URLSearchParams({
@@ -263,9 +265,17 @@ export default function DoctorBookingActions({
       )}
 
       <div className="mt-6">
+        {isNonPatientUser ? (
+          <p
+            className="mb-3 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-center text-xs font-medium text-amber-950"
+            role="status"
+          >
+            To book an appointment, please sign in or register with a patient account.
+          </p>
+        ) : null}
         <button
           type="button"
-          disabled={!currentSelection || hasLoadError || isReserving}
+          disabled={!currentSelection || hasLoadError || isReserving || isNonPatientUser}
           onClick={() => void handleBookAppointment()}
           className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
         >

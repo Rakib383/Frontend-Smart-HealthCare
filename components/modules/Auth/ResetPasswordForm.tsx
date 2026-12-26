@@ -71,11 +71,17 @@ const PasswordField = ({
   )
 }
 
-const ResetPasswordForm = ({ initialEmail }: { initialEmail: string }) => {
+const ResetPasswordForm = ({
+  initialEmail,
+  initialCodeSent = false,
+}: {
+  initialEmail: string
+  initialCodeSent?: boolean
+}) => {
   const router = useRouter()
   const [email, setEmail] = useState(initialEmail)
   const [emailError, setEmailError] = useState<string | null>(null)
-  const [codeSent, setCodeSent] = useState(false)
+  const [codeSent, setCodeSent] = useState(Boolean(initialEmail && initialCodeSent))
   const [values, setValues] = useState<IResetPasswordFormValues>({
     email: initialEmail,
     otp: "",
@@ -85,7 +91,9 @@ const ResetPasswordForm = ({ initialEmail }: { initialEmail: string }) => {
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<ResetPasswordFieldName, string>>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [complete, setComplete] = useState(false)
-  const [successMessage, setSuccessMessage] = useState<string | null>(null)
+  const [successMessage, setSuccessMessage] = useState<string | null>(
+    initialEmail && initialCodeSent ? "A reset code has been sent to your email." : null,
+  )
   const requestMutation = useMutation({ mutationFn: requestPasswordResetOtp })
   const resetMutation = useMutation({
     mutationFn: (payload: IResetPasswordPayload) => resetPassword(payload),

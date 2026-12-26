@@ -96,7 +96,7 @@ export const ingestDoctorsAction = async (): Promise<
         console.log(error);
         return {
             success: false,
-            error: "Failed to synce doctor data. Please try again.",
+            error: "Failed to sync doctor data. Please try again.",
         };
     }
 };

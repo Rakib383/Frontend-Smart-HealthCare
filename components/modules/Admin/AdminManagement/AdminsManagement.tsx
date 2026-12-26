@@ -15,9 +15,10 @@ import { changeAdminRole, changeUserStatus, deleteAdmin, getAdmins, IManagedAdmi
 import type { UserRole } from "@/lib/authUtils"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
-import { LoaderCircle, Pencil, Search, ShieldCheck, Trash2, Users } from "lucide-react"
+import { LoaderCircle, Pencil, Search, ShieldCheck, Trash2, UserPlus, Users } from "lucide-react"
 import { useMemo, useState, type FormEvent } from "react"
 import { z } from "zod"
+import CreateAdminDialog from "./CreateAdminDialog"
 
 interface AdminsManagementProps {
   currentUserId: string
@@ -51,6 +52,7 @@ const statusLabel = (status: string) => status.toLowerCase().replaceAll("_", " "
 export default function AdminsManagement({ currentUserId, currentUserRole }: AdminsManagementProps) {
   const queryClient = useQueryClient()
   const [search, setSearch] = useState("")
+  const [createDialogOpen, setCreateDialogOpen] = useState(false)
   const [editingAdmin, setEditingAdmin] = useState<IManagedAdmin | null>(null)
   const [deletingAdmin, setDeletingAdmin] = useState<IManagedAdmin | null>(null)
   const [editValues, setEditValues] = useState<AdminEditValues>({ name: "", contactNumber: "", profilePhoto: "" })
@@ -183,17 +185,29 @@ export default function AdminsManagement({ currentUserId, currentUserRole }: Adm
             Review admin accounts and manage their profile, access, and role.
           </p>
         </div>
-        <Badge variant="secondary" className="w-fit gap-1.5">
-          <Users className="size-3.5" aria-hidden="true" />
-          {admins.length} account{admins.length === 1 ? "" : "s"}
-        </Badge>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Badge variant="secondary" className="w-fit gap-1.5">
+            <Users className="size-3.5" aria-hidden="true" />
+            {admins.length} account{admins.length === 1 ? "" : "s"}
+          </Badge>
+          {canManageAdmins && (
+            <Button
+              type="button"
+              onClick={() => setCreateDialogOpen(true)}
+              className="gap-1.5 bg-emerald-800 text-white hover:bg-emerald-900"
+            >
+              <UserPlus className="size-4" aria-hidden="true" />
+              Create admin
+            </Button>
+          )}
+        </div>
       </header>
 
       {!canManageAdmins && (
         <Alert>
           <ShieldCheck className="size-4" aria-hidden="true" />
           <AlertDescription>
-            You can view admin accounts. Only a super admin can edit, change roles, or delete admin accounts.
+            You can view admin accounts. Only a super admin can create, edit, change roles, or delete admin accounts.
           </AlertDescription>
         </Alert>
       )}
@@ -345,6 +359,13 @@ export default function AdminsManagement({ currentUserId, currentUserRole }: Adm
           </Table>
         </div>
       </section>
+
+      {canManageAdmins && (
+        <CreateAdminDialog
+          open={createDialogOpen}
+          onOpenChange={setCreateDialogOpen}
+        />
+      )}
 
       <Dialog
         open={Boolean(editingAdmin)}

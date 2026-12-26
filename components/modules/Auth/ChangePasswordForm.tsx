@@ -129,7 +129,7 @@ const ChangePasswordForm = () => {
         return
       }
       setValues({ currentPassword: "", newPassword: "", confirmPassword: "" })
-      setSuccessMessage(`${result.message} Other active sessions have been signed out.`)
+      setSuccessMessage(result.message || "Password changed successfully.")
     } catch (error) {
       setServerError(error instanceof Error ? error.message : "Unable to change your password.")
     }
@@ -157,10 +157,10 @@ const ChangePasswordForm = () => {
           </Alert>
         )}
         {successMessage && (
-          <Alert>
+          <Alert className="border-emerald-300 bg-emerald-50 text-emerald-900 [&>svg]:text-emerald-700">
             <KeyRound aria-hidden="true" />
-            <AlertTitle>Password updated</AlertTitle>
-            <AlertDescription>{successMessage}</AlertDescription>
+            <AlertTitle className="text-emerald-900">Password updated</AlertTitle>
+            <AlertDescription className="text-emerald-800">{successMessage}</AlertDescription>
           </Alert>
         )}
         <form onSubmit={handleSubmit} className="space-y-5">

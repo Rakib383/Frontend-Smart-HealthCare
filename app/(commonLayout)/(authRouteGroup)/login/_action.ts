@@ -39,7 +39,7 @@ const getFriendlyLoginError = (message: string | undefined, hasResponse: boolean
     }
 
     return hasResponse
-        ? "We couldn't sign you in with those details. Check your email and password, then try again."
+        ? "Email or password is incorrect."
         : "We couldn't connect to the sign-in service. Check your connection and try again.";
 };
 
@@ -73,7 +73,7 @@ export const loginAction = async (
         if (needPasswordChange) {
             return {
                 success: true,
-                redirectTo: `/reset-password?email=${encodeURIComponent(email)}`,
+                redirectTo: `/reset-password?email=${encodeURIComponent(email)}&sent=1`,
             }
         }
 

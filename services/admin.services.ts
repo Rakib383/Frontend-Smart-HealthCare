@@ -1,6 +1,8 @@
 "use server"
 
+import axios from "axios"
 import { httpClient } from "@/lib/axios/httpClient"
+import type { ApiErrorResponse } from "@/types/api.types"
 import type { UserRole } from "@/lib/authUtils"
 
 export type AdminUserStatus = "ACTIVE" | "BLOCKED" | "DELETED"
@@ -23,11 +25,57 @@ export interface IManagedAdmin {
   }
 }
 
+export interface ICreateAdminPayload {
+  password: string
+  admin: {
+    name: string
+    email: string
+    contactNumber?: string
+    address?: string
+    profilePhoto?: string
+  }
+}
+
+export type CreateAdminResult =
+  | { success: true; data: IManagedAdmin }
+  | { success: false; message: string }
+
 export interface IUpdateAdminPayload {
   admin: {
     name: string
     profilePhoto?: string
     contactNumber?: string
+  }
+}
+
+export const createAdmin = async (payload: ICreateAdminPayload): Promise<CreateAdminResult> => {
+  try {
+    const response = await httpClient.post<IManagedAdmin>("/users/create-admin", payload)
+    if (!response.success) {
+      return {
+        success: false,
+        message: response.message || "The admin account could not be created.",
+      }
+    }
+    return { success: true, data: response.data }
+  } catch (error) {
+    console.error("Error creating admin:", error)
+    if (axios.isAxiosError<ApiErrorResponse>(error)) {
+      const serverMessage = error.response?.data?.message
+      if (serverMessage && !/^request failed with status code/i.test(serverMessage)) {
+        return { success: false, message: serverMessage }
+      }
+      if (error.response?.status === 403) {
+        return { success: false, message: "Only a super admin can create admin accounts." }
+      }
+      if (error.response?.status === 409) {
+        return { success: false, message: "A user with this email already exists." }
+      }
+      if (!error.response) {
+        return { success: false, message: "Could not reach the server. Please try again." }
+      }
+    }
+    return { success: false, message: "We couldn't create this admin account. Please try again." }
   }
 }
 
