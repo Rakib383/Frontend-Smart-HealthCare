@@ -10,11 +10,21 @@ import {
   ChevronRight,
   MapPin,
   Search,
+  SlidersHorizontal,
   Star,
   Stethoscope,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
 import { getDoctors } from "@/services/doctor.services"
 import { getSpecialties as getSpecialtyOptions } from "@/services/specialty.services"
 import type { IDoctor } from "@/types/doctor.types"
@@ -170,6 +180,10 @@ const DoctorsList = () => {
   const [gender, setGender] = useState("")
   const [sortOption, setSortOption] = useState<SortOption>("rating")
   const [page, setPage] = useState(1)
+  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false)
+  const [draftSpecialty, setDraftSpecialty] = useState("")
+  const [draftGender, setDraftGender] = useState("")
+  const [draftSort, setDraftSort] = useState<SortOption>("rating")
 
   const queryString = useMemo(() => {
     const sort = sortOptions[sortOption]
@@ -207,11 +221,31 @@ const DoctorsList = () => {
   const firstResult = total === 0 ? 0 : (page - 1) * pageSize + 1
   const lastResult = Math.min(page * pageSize, total)
   const filtersAreActive = Boolean(appliedSearch || specialtyTitle || gender || sortOption !== "rating")
+  const activeMobileFilterCount = [specialtyTitle, gender, sortOption !== "rating" ? sortOption : ""].filter(Boolean).length
 
   const applySearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setPage(1)
     setAppliedSearch(searchInput.trim())
+  }
+
+  const openMobileFilter = (nextOpen: boolean) => {
+    if (nextOpen) {
+      setDraftSpecialty(specialtyTitle)
+      setDraftGender(gender)
+      setDraftSort(sortOption)
+    }
+    setIsMobileFilterOpen(nextOpen)
+  }
+
+  const applyMobileFilters = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setSpecialtyTitle(draftSpecialty)
+    setGender(draftGender)
+    setSortOption(draftSort)
+    setAppliedSearch(searchInput.trim())
+    setPage(1)
+    setIsMobileFilterOpen(false)
   }
 
   const clearFilters = () => {
@@ -220,25 +254,160 @@ const DoctorsList = () => {
     setSpecialtyTitle("")
     setGender("")
     setSortOption("rating")
+    setDraftSpecialty("")
+    setDraftGender("")
+    setDraftSort("rating")
     setPage(1)
   }
 
   return (
-    <div className="mx-auto max-w-[1400px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+    <div className="mx-auto max-w-[1400px] px-4 py-5 sm:px-6 sm:py-10 lg:px-8 lg:py-14">
       <header className="mx-auto max-w-3xl text-center">
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-800">
           Find the right care
         </p>
-        <h1 className="mt-3 font-heading text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+        <h1 className="mt-2 font-heading text-3xl font-extrabold tracking-tight text-slate-950 sm:mt-3 sm:text-4xl">
           Find a doctor
         </h1>
-        <p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">
+        <p className="mt-3 hidden text-sm leading-6 text-slate-600 sm:block sm:text-base">
           Search doctors by name or expertise, then refine your results by specialty, experience, or consultation fee.
         </p>
       </header>
 
+      {/* Mobile compact search + right-side filter sheet */}
+      <section className="mt-5 sm:hidden" aria-label="Search and filter doctors">
+        <form onSubmit={applySearch} className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+              aria-hidden="true"
+            />
+            <Input
+              type="search"
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+              placeholder="Search doctors..."
+              aria-label="Search doctors by name, qualification, or workplace"
+              className="h-11 bg-white pl-10"
+            />
+          </div>
+
+          <Sheet open={isMobileFilterOpen} onOpenChange={openMobileFilter}>
+            <SheetTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  aria-label="Open filters"
+                  className="relative h-11 w-11 shrink-0 border-emerald-200 bg-white text-emerald-900"
+                />
+              }
+            >
+              <SlidersHorizontal className="size-4" aria-hidden="true" />
+              {activeMobileFilterCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-emerald-700 text-[10px] font-bold text-white">
+                  {activeMobileFilterCount}
+                </span>
+              )}
+            </SheetTrigger>
+
+            <SheetContent side="right" className="w-[min(22rem,88vw)] p-0">
+              <SheetHeader className="border-b px-5 py-4 pr-12">
+                <SheetTitle>Filter doctors</SheetTitle>
+                <SheetDescription>Refine results by specialty, gender, or sort order.</SheetDescription>
+              </SheetHeader>
+
+              <form onSubmit={applyMobileFilters} className="flex flex-1 flex-col">
+                <div className="flex-1 space-y-4 overflow-y-auto px-5 py-5">
+                  <label className="block">
+                    <span className="mb-1.5 block text-xs font-semibold text-slate-700">Search doctors</span>
+                    <span className="relative block">
+                      <Search
+                        className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+                        aria-hidden="true"
+                      />
+                      <Input
+                        type="search"
+                        value={searchInput}
+                        onChange={(event) => setSearchInput(event.target.value)}
+                        placeholder="Name, qualification, workplace..."
+                        className="h-11 pl-10"
+                      />
+                    </span>
+                  </label>
+
+                  <label className="block">
+                    <span className="mb-1.5 block text-xs font-semibold text-slate-700">Specialty</span>
+                    <select
+                      value={draftSpecialty}
+                      onChange={(event) => setDraftSpecialty(event.target.value)}
+                      disabled={specialtiesQuery.isError}
+                      className="h-11 w-full rounded-lg border border-input bg-white px-3 text-sm text-slate-700 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <option value="">All specialties</option>
+                      {(specialtiesQuery.data?.data ?? []).map((specialty) => (
+                        <option key={specialty.id} value={specialty.title}>
+                          {specialty.title}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="block">
+                    <span className="mb-1.5 block text-xs font-semibold text-slate-700">Gender</span>
+                    <select
+                      value={draftGender}
+                      onChange={(event) => setDraftGender(event.target.value)}
+                      className="h-11 w-full rounded-lg border border-input bg-white px-3 text-sm text-slate-700 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                    >
+                      <option value="">Any gender</option>
+                      <option value="FEMALE">Female</option>
+                      <option value="MALE">Male</option>
+                    </select>
+                  </label>
+
+                  <label className="block">
+                    <span className="mb-1.5 block text-xs font-semibold text-slate-700">Sort by</span>
+                    <select
+                      value={draftSort}
+                      onChange={(event) => setDraftSort(event.target.value as SortOption)}
+                      className="h-11 w-full rounded-lg border border-input bg-white px-3 text-sm text-slate-700 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                    >
+                      <option value="rating">Top rated</option>
+                      <option value="experience">Most experienced</option>
+                      <option value="feeLow">Fee: low to high</option>
+                      <option value="feeHigh">Fee: high to low</option>
+                    </select>
+                  </label>
+                </div>
+
+                <SheetFooter className="border-t bg-slate-50 px-5 py-4">
+                  <Button type="submit" className="h-11 w-full gap-2 bg-emerald-800 text-white hover:bg-emerald-900">
+                    <Search className="size-4" aria-hidden="true" />
+                    Search
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-10 w-full"
+                    onClick={() => {
+                      clearFilters()
+                      setIsMobileFilterOpen(false)
+                    }}
+                  >
+                    Clear filters
+                  </Button>
+                </SheetFooter>
+              </form>
+            </SheetContent>
+          </Sheet>
+        </form>
+      </section>
+
+      {/* Desktop filter bar (unchanged) */}
       <section
-        className="mt-8 rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm sm:p-5"
+        className="mt-8 hidden rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm sm:block sm:p-5"
         aria-label="Search and filter doctors"
       >
         <form onSubmit={applySearch} className="grid items-end gap-4 md:grid-cols-2 xl:grid-cols-[minmax(16rem,1.5fr)_repeat(3,minmax(10rem,1fr))_auto]">
@@ -339,8 +508,8 @@ const DoctorsList = () => {
         ) : null}
       </section>
 
-      <section className="mt-8" aria-label="Doctor results">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+      <section className="mt-5 sm:mt-8" aria-label="Doctor results">
+        <div className="mb-4 hidden flex-wrap items-end justify-between gap-2 sm:flex">
           <div>
             <h2 className="font-heading text-xl font-bold text-slate-950">Available doctors</h2>
             {!doctorsQuery.isError ? (
@@ -361,7 +530,7 @@ const DoctorsList = () => {
               Try again
             </Button>
           </div>
-        ) : doctorsQuery.isPending ? (
+        ) : doctorsQuery.isPending || doctorsQuery.isFetching ? (
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-label="Loading doctor profiles">
             {Array.from({ length: 6 }, (_, index) => (
               <div key={index} className="min-h-72 animate-pulse rounded-2xl border border-emerald-100 bg-white p-5">
@@ -397,6 +566,14 @@ const DoctorsList = () => {
             </Button>
           </div>
         )}
+
+        {!doctorsQuery.isError && !doctorsQuery.isPending && !doctorsQuery.isFetching ? (
+          <p className="mt-4 text-center text-sm text-slate-600 sm:hidden">
+            {total === 0
+              ? "No doctors found"
+              : `Showing ${firstResult}–${lastResult} of ${total} doctors`}
+          </p>
+        ) : null}
 
         {!doctorsQuery.isError && totalPages > 1 ? (
           <nav className="mt-8 flex items-center justify-center gap-4" aria-label="Doctor result pages">

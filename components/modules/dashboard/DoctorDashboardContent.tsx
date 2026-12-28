@@ -68,7 +68,7 @@ const DoctorDashboardContent = () => {
       )}
 
       {isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Loading doctor dashboard statistics">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" aria-label="Loading doctor dashboard statistics">
           {Array.from({ length: 4 }, (_, index) => (
             <Card key={index} className="h-32 animate-pulse">
               <CardContent className="h-full bg-muted/40" />
@@ -76,7 +76,7 @@ const DoctorDashboardContent = () => {
           ))}
         </div>
       ) : (
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Practice statistics">
+        <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" aria-label="Practice statistics">
           <StatsCard
             title="Appointments"
             value={data?.appointmentCount ?? 0}

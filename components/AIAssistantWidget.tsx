@@ -53,7 +53,6 @@ const AIAssistantWidget = () => {
   const nextMessageId = useRef(1)
   const messageEndRef = useRef<HTMLDivElement>(null)
   const latestAssistantMessageRef = useRef<HTMLDivElement>(null)
-  const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (isOpen) {
@@ -63,7 +62,6 @@ const AIAssistantWidget = () => {
       } else {
         messageEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" })
       }
-      inputRef.current?.focus()
     }
   }, [isOpen, messages, isSending])
 
@@ -120,11 +118,11 @@ const AIAssistantWidget = () => {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-60 flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
+    <div className="fixed bottom-[35px] right-4 z-60 flex flex-col items-end gap-3 sm:bottom-12 sm:right-6">
       {isOpen ? (
         <section
           aria-label="AI Assistant chat"
-          className="flex h-[min(34rem,calc(100dvh-7rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20"
+          className="flex h-[min(29rem,calc(100dvh-12rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20 sm:h-[min(34rem,calc(100dvh-8.5rem))]"
         >
           <header className="flex items-center justify-between gap-3 bg-teal-800 px-4 py-3.5 text-white">
             <div className="flex min-w-0 items-center gap-3">
@@ -228,7 +226,6 @@ const AIAssistantWidget = () => {
                 Ask the AI assistant
               </label>
               <input
-                ref={inputRef}
                 id="ai-assistant-query"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}

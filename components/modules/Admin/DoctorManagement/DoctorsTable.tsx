@@ -16,6 +16,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
 import { toast } from "@/components/ui/toast"
 import { getDoctors } from "@/services/doctor.services"
 import { changeUserStatus } from "@/services/admin.services"
@@ -25,7 +33,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import type { FormEvent } from "react"
 import { useState } from "react"
-import { ChevronDown } from "lucide-react"
+import { ChevronDown, SlidersHorizontal } from "lucide-react"
 import { getDoctorColumns } from "./doctorsColumns"
 
 interface DoctorFilterValues {
@@ -211,6 +219,7 @@ const DoctorsTable = ({queryString,queryParamsObject}:{queryString:string;queryP
     const [viewingDoctor, setViewingDoctor] = useState<IDoctor | null>(null)
     const [editingDoctor, setEditingDoctor] = useState<IDoctor | null>(null)
     const [deletingDoctor, setDeletingDoctor] = useState<IDoctor | null>(null)
+    const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false)
     const {data:doctorDataResponse,isFetching} = useQuery({
         queryKey:["doctors",queryParamsObject],
         queryFn:()=>getDoctors(queryString)
@@ -307,27 +316,90 @@ const DoctorsTable = ({queryString,queryParamsObject}:{queryString:string;queryP
   const minimumFeeFilter = searchParams.get("appointmentFee[gte]") ?? "";
   const maximumFeeFilter = searchParams.get("appointmentFee[lte]") ?? "";
   const filterStateKey = JSON.stringify([genderFilter, specialtyFilter, minimumFeeFilter, maximumFeeFilter]);
+  const activeFilterCount =
+    (genderFilter ? 1 : 0) +
+    (specialtyFilter.length > 0 ? 1 : 0) +
+    (minimumFeeFilter || maximumFeeFilter ? 1 : 0);
   const specialtyOptions = specialtiesResponse?.data ?? [];
   const filtersToolbar = (
-    <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <DoctorFilters
-        key={filterStateKey}
-        gender={genderFilter}
-        specialtyTitles={specialtyFilter}
-        minimumFee={minimumFeeFilter}
-        maximumFee={maximumFeeFilter}
-        isLoading={isFetching}
-        specialties={specialtyOptions}
-        specialtiesLoading={isLoadingSpecialties}
-        specialtiesError={hasSpecialtiesError}
-        onApply={handleApplyFilters}
-        onClear={handleClearFilters}
-      />
-      <CreateDoctorSheet
-        specialties={specialtyOptions}
-        specialtiesLoading={isLoadingSpecialties}
-        specialtiesError={hasSpecialtiesError}
-      />
+    <div className="w-full">
+      {/* Mobile: Filter icon drawer + Create doctor */}
+      <div className="flex items-center justify-between gap-2 sm:hidden">
+        <Sheet open={isMobileFilterOpen} onOpenChange={setIsMobileFilterOpen}>
+          <SheetTrigger
+            render={
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label="Open doctor filters"
+                className="relative shrink-0"
+              />
+            }
+          >
+            <SlidersHorizontal className="size-4" aria-hidden="true" />
+            {activeFilterCount > 0 && (
+              <span className="absolute -right-1.5 -top-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+                {activeFilterCount}
+              </span>
+            )}
+          </SheetTrigger>
+          <SheetContent side="right" className="w-[min(22rem,88vw)] overflow-y-auto p-0">
+            <SheetHeader className="border-b px-5 py-4 pr-12">
+              <SheetTitle>Filter doctors</SheetTitle>
+              <SheetDescription>Filter by gender, specialties, or fee range.</SheetDescription>
+            </SheetHeader>
+            <div className="p-5">
+              <DoctorFilters
+                key={`mobile-${filterStateKey}`}
+                gender={genderFilter}
+                specialtyTitles={specialtyFilter}
+                minimumFee={minimumFeeFilter}
+                maximumFee={maximumFeeFilter}
+                isLoading={isFetching}
+                specialties={specialtyOptions}
+                specialtiesLoading={isLoadingSpecialties}
+                specialtiesError={hasSpecialtiesError}
+                onApply={(values) => {
+                  handleApplyFilters(values);
+                  setIsMobileFilterOpen(false);
+                }}
+                onClear={() => {
+                  handleClearFilters();
+                  setIsMobileFilterOpen(false);
+                }}
+              />
+            </div>
+          </SheetContent>
+        </Sheet>
+        <CreateDoctorSheet
+          specialties={specialtyOptions}
+          specialtiesLoading={isLoadingSpecialties}
+          specialtiesError={hasSpecialtiesError}
+        />
+      </div>
+
+      {/* Desktop: Original inline filters + Create doctor */}
+      <div className="hidden w-full flex-row items-end justify-between gap-3 sm:flex">
+        <DoctorFilters
+          key={filterStateKey}
+          gender={genderFilter}
+          specialtyTitles={specialtyFilter}
+          minimumFee={minimumFeeFilter}
+          maximumFee={maximumFeeFilter}
+          isLoading={isFetching}
+          specialties={specialtyOptions}
+          specialtiesLoading={isLoadingSpecialties}
+          specialtiesError={hasSpecialtiesError}
+          onApply={handleApplyFilters}
+          onClear={handleClearFilters}
+        />
+        <CreateDoctorSheet
+          specialties={specialtyOptions}
+          specialtiesLoading={isLoadingSpecialties}
+          specialtiesError={hasSpecialtiesError}
+        />
+      </div>
     </div>
   );
 

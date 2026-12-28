@@ -1,3 +1,5 @@
+"use client"
+
 import DateCell from "@/components/shared/cell/DateCell"
 import UserInfoCell from "@/components/shared/cell/UserInfoCell"
 import type { DataTableFeatures } from "@/components/shared/table/DataTable"
@@ -5,6 +7,25 @@ import { Badge } from "@/components/ui/badge"
 import type { IManagedPayment } from "@/services/payment.services"
 import type { ColumnDef } from "@tanstack/react-table"
 import { ExternalLink } from "lucide-react"
+import { useState } from "react"
+
+const TransactionIdCell = ({ transactionId }: { transactionId: string }) => {
+  const [expanded, setExpanded] = useState(false)
+
+  return (
+    <button
+      type="button"
+      onClick={() => setExpanded((current) => !current)}
+      aria-expanded={expanded}
+      title={expanded ? "Click to collapse transaction ID" : `Click to expand: ${transactionId}`}
+      className={`block max-w-36 text-left font-mono text-xs transition-colors hover:text-primary sm:max-w-44 sm:whitespace-normal sm:break-all ${
+        expanded ? "whitespace-normal break-all" : "truncate whitespace-nowrap"
+      }`}
+    >
+      {transactionId}
+    </button>
+  )
+}
 
 const getSafeInvoiceUrl = (value: string | null) => {
   if (!value) return null
@@ -65,9 +86,7 @@ export const paymentColumns: ColumnDef<DataTableFeatures, IManagedPayment>[] = [
     accessorKey: "transactionId",
     header: "Transaction ID",
     enableSorting: false,
-    cell: ({ row }) => (
-      <span className="block max-w-44 break-all font-mono text-xs">{row.original.transactionId}</span>
-    ),
+    cell: ({ row }) => <TransactionIdCell transactionId={row.original.transactionId} />,
   },
   {
     accessorKey: "status",

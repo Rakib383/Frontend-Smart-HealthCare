@@ -80,7 +80,7 @@ export default function PublicMobileMenu({
                 <Link
                   href={dashboardPath}
                   onClick={closeMenu}
-                  className="rounded-lg px-3 py-2.5 text-sm font-semibold text-[#142b4a] hover:bg-slate-50"
+                  className="mb-1.5 rounded-lg bg-emerald-800 px-3 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-emerald-900"
                 >
                   Dashboard
                 </Link>

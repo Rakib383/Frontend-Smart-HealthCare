@@ -7,6 +7,8 @@ import { useInfiniteQuery } from "@tanstack/react-query"
 import {
   ArrowLeft,
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   MapPin,
   Star,
 } from "lucide-react"
@@ -154,11 +156,14 @@ const TopDoctors = () => {
         : undefined,
   })
   const carouselRef = useRef<HTMLDivElement>(null)
+  const categoriesRef = useRef<HTMLDivElement>(null)
   const sectionRef = useRef<HTMLElement>(null)
   const { fetchNextPage, hasNextPage, isFetchingNextPage } = doctorsQuery
   const [selectedSpecialty, setSelectedSpecialty] = useState(allSpecialists)
   const [canScrollBackward, setCanScrollBackward] = useState(false)
   const [canScrollForward, setCanScrollForward] = useState(false)
+  const [canScrollCategoriesBackward, setCanScrollCategoriesBackward] = useState(false)
+  const [canScrollCategoriesForward, setCanScrollCategoriesForward] = useState(false)
   const [isAutoPaused, setIsAutoPaused] = useState(false)
 
   const doctors = useMemo(
@@ -181,6 +186,35 @@ const TopDoctors = () => {
           ),
     [doctors, selectedSpecialty],
   )
+
+  const updateCategoryScrollControls = useCallback(() => {
+    const categories = categoriesRef.current
+    if (!categories) return
+
+    setCanScrollCategoriesBackward(categories.scrollLeft > 1)
+    setCanScrollCategoriesForward(
+      categories.scrollLeft + categories.clientWidth < categories.scrollWidth - 1,
+    )
+  }, [])
+
+  useEffect(() => {
+    const categories = categoriesRef.current
+    if (!categories) return
+
+    updateCategoryScrollControls()
+    const resizeObserver = new ResizeObserver(updateCategoryScrollControls)
+    resizeObserver.observe(categories)
+    return () => resizeObserver.disconnect()
+  }, [specialties, updateCategoryScrollControls])
+
+  const scrollCategories = (direction: -1 | 1) => {
+    const categories = categoriesRef.current
+    if (!categories) return
+    categories.scrollBy({
+      left: direction * Math.max(160, Math.floor(categories.clientWidth * 0.7)),
+      behavior: "smooth",
+    })
+  }
 
   const updateScrollControls = useCallback(() => {
     const carousel = carouselRef.current
@@ -320,29 +354,57 @@ const TopDoctors = () => {
             </p>
           </div>
           <div className="min-w-0 lg:max-w-[58%]">
-            <div className="flex snap-x snap-mandatory items-center gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-wrap lg:justify-end lg:overflow-visible lg:pb-0">
-              {[allSpecialists, ...specialties].map((specialty) => (
+            <div className="flex items-center gap-1.5 lg:block">
+              {(canScrollCategoriesBackward || canScrollCategoriesForward) && (
                 <button
-                  key={specialty}
                   type="button"
-                  aria-pressed={selectedSpecialty === specialty}
-                  onClick={() => setSelectedSpecialty(specialty)}
-                  className={`min-h-10 shrink-0 snap-start rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
-                    selectedSpecialty === specialty
-                      ? "bg-slate-950 text-white"
-                      : "bg-emerald-100 text-slate-800 hover:bg-emerald-200"
-                  }`}
+                  aria-label="Scroll specialties left"
+                  onClick={() => scrollCategories(-1)}
+                  disabled={!canScrollCategoriesBackward}
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full border border-emerald-200 bg-white text-slate-800 shadow-xs transition-colors hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-35 lg:hidden"
                 >
-                  {specialty}
+                  <ChevronLeft className="size-4" aria-hidden="true" />
                 </button>
-              ))}
-            <Link
-              href="/consultation"
-              className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-full px-3 text-sm font-semibold text-emerald-950 transition-colors hover:bg-emerald-100"
-            >
-              All doctors
-              <ArrowRight className="size-3.5" aria-hidden="true" />
-            </Link>
+              )}
+              <div
+                ref={categoriesRef}
+                onScroll={updateCategoryScrollControls}
+                className="flex min-w-0 flex-1 snap-x snap-mandatory items-center gap-2 overflow-x-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-wrap lg:justify-end lg:overflow-visible lg:py-0"
+              >
+                {[allSpecialists, ...specialties].map((specialty) => (
+                  <button
+                    key={specialty}
+                    type="button"
+                    aria-pressed={selectedSpecialty === specialty}
+                    onClick={() => setSelectedSpecialty(specialty)}
+                    className={`min-h-10 shrink-0 snap-start rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
+                      selectedSpecialty === specialty
+                        ? "bg-slate-950 text-white"
+                        : "bg-emerald-100 text-slate-800 hover:bg-emerald-200"
+                    }`}
+                  >
+                    {specialty}
+                  </button>
+                ))}
+                <Link
+                  href="/consultation"
+                  className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-full px-3 text-sm font-semibold text-emerald-950 transition-colors hover:bg-emerald-100"
+                >
+                  All doctors
+                  <ArrowRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+              {(canScrollCategoriesBackward || canScrollCategoriesForward) && (
+                <button
+                  type="button"
+                  aria-label="Scroll specialties right"
+                  onClick={() => scrollCategories(1)}
+                  disabled={!canScrollCategoriesForward}
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full border border-emerald-200 bg-white text-slate-800 shadow-xs transition-colors hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-35 lg:hidden"
+                >
+                  <ChevronRight className="size-4" aria-hidden="true" />
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -387,7 +449,7 @@ const TopDoctors = () => {
           </div>
         ) : (
           <>
-            <div className="mt-7 flex items-center justify-end gap-2">
+            <div className="mt-7 hidden items-center justify-end gap-2 sm:flex">
               {showScrollControls ? (
                 <>
                   <button
@@ -417,7 +479,7 @@ const TopDoctors = () => {
             <div
               ref={carouselRef}
               onScroll={updateScrollControls}
-              className="mt-4 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="mt-5 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mt-4"
               aria-label="Featured doctors"
             >
               {filteredDoctors.map((doctor) => (
@@ -430,6 +492,31 @@ const TopDoctors = () => {
                 </div>
               ))}
             </div>
+            {showScrollControls ? (
+              <div className="mt-3 flex items-center justify-center gap-3 sm:hidden">
+                <button
+                  type="button"
+                  aria-label="Show previous doctors"
+                  onClick={() => void scrollCarousel(-1)}
+                  disabled={!canScrollBackward}
+                  className="flex size-10 items-center justify-center rounded-full border border-emerald-200 bg-white text-slate-950 transition-colors hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ArrowLeft className="size-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Show more doctors"
+                  onClick={() => void scrollCarousel(1)}
+                  disabled={
+                    doctorsQuery.isFetchingNextPage ||
+                    (!canScrollForward && !doctorsQuery.hasNextPage)
+                  }
+                  className="flex size-10 items-center justify-center rounded-full border border-emerald-800 bg-emerald-800 text-white transition-colors hover:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </button>
+              </div>
+            ) : null}
             {doctorsQuery.isFetchNextPageError ? (
               <div
                 className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-white px-4 py-3 text-sm text-red-800"

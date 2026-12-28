@@ -47,6 +47,7 @@ const BookAppointment = ({initialDoctorId = "",initialScheduleId = "",currentUse
   const [selectedScheduleId, setSelectedScheduleId] = useState(initialScheduleId)
   const [paymentChoice, setPaymentChoice] = useState<PaymentChoice>("PAY_NOW")
   const [bookingError, setBookingError] = useState("")
+  const [isRedirecting, setIsRedirecting] = useState(false)
 
   const handleInitialReserveFailed = useCallback((message: string) => {
     setSelectedScheduleId("")
@@ -119,22 +120,26 @@ const BookAppointment = ({initialDoctorId = "",initialScheduleId = "",currentUse
       if (!result.success) throw new Error(result.message || "We couldn't book this appointment.")
       return result
     },
-    onSuccess: async (result) => {
+    onSuccess: (result) => {
       markBookingSucceeded()
-      await queryClient.invalidateQueries({ queryKey: ["patient-appointments"] })
-      await queryClient.invalidateQueries({
-        queryKey: getAvailableDoctorSchedulesQueryKey(selectedDoctorId),
-      })
+      setIsRedirecting(true)
+      void queryClient.invalidateQueries({ queryKey: ["patient-appointments"] })
 
       if (paymentChoice === "PAY_NOW" && result.data.paymentUrl) {
         window.location.assign(result.data.paymentUrl)
         return
       }
 
-      router.replace("/dashboard/my-appointments")
+      const bookedAppointmentId =
+        result.data?.appointment?.id ??
+        (result.data as { id?: string } | undefined)?.id
+      const query = new URLSearchParams({ booking_confirmed: "1" })
+      if (bookedAppointmentId) query.set("appointment_id", bookedAppointmentId)
+      router.replace(`/dashboard/my-appointments?${query.toString()}`)
     },
     onError: async (error) => {
       markBookingFailed()
+      setIsRedirecting(false)
       setBookingError(getBookingErrorMessage(error))
       await queryClient.invalidateQueries({
         queryKey: getAvailableDoctorSchedulesQueryKey(selectedDoctorId),
@@ -281,6 +286,7 @@ const BookAppointment = ({initialDoctorId = "",initialScheduleId = "",currentUse
             (doctorsQuery.isPending || slotsQuery.isPending) &&
             Boolean(selectedDoctorId && selectedScheduleId)
           }
+          isRedirecting={isRedirecting}
           selectedDoctor={selectedDoctor}
           selectedSlot={selectedSlot}
           isSlotTaken={isSlotTaken}

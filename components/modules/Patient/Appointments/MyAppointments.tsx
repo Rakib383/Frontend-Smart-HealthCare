@@ -27,7 +27,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { createReview, updateReview } from "@/services/review.services"
 import axios from "axios"
 import { format } from "date-fns"
-import { CalendarClock, CalendarPlus, CheckCircle2, Clock3, CreditCard, RefreshCw, Star } from "lucide-react"
+import { CalendarClock, CalendarPlus, CheckCircle2, Clock3, CreditCard, LoaderCircle, RefreshCw, Star } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useMemo, useRef, useState } from "react"
 
@@ -81,12 +81,14 @@ const formatFee = (fee: number) =>
 const MyAppointments = ({
   paymentCancelled,
   paymentSuccess,
+  bookingConfirmed,
   paymentAppointmentId,
   paymentId,
   checkoutSessionId,
 }: {
   paymentCancelled: boolean
   paymentSuccess: boolean
+  bookingConfirmed: boolean
   paymentAppointmentId: string | null
   paymentId: string | null
   checkoutSessionId: string | null
@@ -99,6 +101,8 @@ const MyAppointments = ({
   const [reviewRating, setReviewRating] = useState(5)
   const [reviewComment, setReviewComment] = useState("")
   const [reviewError, setReviewError] = useState("")
+  const [isPaymentModalDismissed, setIsPaymentModalDismissed] = useState(false)
+  const [isBookingModalDismissed, setIsBookingModalDismissed] = useState(false)
   const paymentConfirmationStartedAt = useRef<number | null>(null)
   useEffect(() => {
     paymentConfirmationStartedAt.current = paymentSuccess ? Date.now() : null
@@ -166,13 +170,13 @@ const MyAppointments = ({
       .filter((appointment) => statusFilter === "ALL" || appointment.status === statusFilter)
       .filter((appointment) => !term || appointment.doctor.name.toLowerCase().includes(term))
       .sort((left, right) => {
-        if (paymentSuccess && paymentAppointmentId) {
+        if ((paymentSuccess || bookingConfirmed) && paymentAppointmentId) {
           if (left.id === paymentAppointmentId) return -1
           if (right.id === paymentAppointmentId) return 1
         }
         return new Date(left.schedule.startDateTime).getTime() - new Date(right.schedule.startDateTime).getTime()
       })
-  }, [appointments, search, statusFilter, paymentSuccess, paymentAppointmentId])
+  }, [appointments, search, statusFilter, paymentSuccess, bookingConfirmed, paymentAppointmentId])
 
   const openReviewDialog = (appointment: IPatientAppointment) => {
     const existingReview = appointment.review
@@ -236,6 +240,10 @@ const MyAppointments = ({
     { label: "Awaiting payment", value: counts.unpaid, icon: CreditCard },
   ]
 
+  const isPaymentSuccessModalOpen = paymentSuccess && !isPaymentModalDismissed
+  const isBookingConfirmedModalOpen = bookingConfirmed && !paymentSuccess && !isBookingModalDismissed
+  const isPaymentConfirmed = paymentConfirmation?.paymentStatus === "PAID"
+
   return (
     <div className="space-y-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -245,7 +253,7 @@ const MyAppointments = ({
             View your upcoming visits, appointment history, and payment status.
           </p>
         </div>
-        <Button render={<Link href="/dashboard/book-appointments" />} className="w-full sm:w-auto">
+        <Button render={<Link href="/dashboard/book-appointments" />} className="hidden w-full sm:inline-flex sm:w-auto">
           <CalendarPlus aria-hidden="true" />
           Book an appointment
         </Button>
@@ -296,15 +304,15 @@ const MyAppointments = ({
         </Alert>
       )}
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Appointment summary">
+      <section className="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-label="Appointment summary">
         {summary.map(({ label, value, icon: Icon }) => (
           <Card key={label} size="sm">
-            <CardContent className="flex items-center justify-between gap-3">
-              <div className="space-y-1">
-                <p className="text-sm text-muted-foreground">{label}</p>
-                <p className="text-2xl font-semibold tabular-nums">{value}</p>
+            <CardContent className="flex items-center justify-between gap-2 p-3 sm:gap-3 sm:p-4">
+              <div className="min-w-0 space-y-1">
+                <p className="truncate text-[13px] text-muted-foreground sm:text-sm">{label}</p>
+                <p className="text-xl font-semibold tabular-nums sm:text-2xl">{value}</p>
               </div>
-              <Icon className="size-5 text-primary" aria-hidden="true" />
+              <Icon className="size-4 shrink-0 text-primary sm:size-5" aria-hidden="true" />
             </CardContent>
           </Card>
         ))}
@@ -389,7 +397,7 @@ const MyAppointments = ({
             {filteredAppointments.map((appointment) => (
               <Card
                 key={appointment.id}
-                className={paymentSuccess && appointment.id === paymentAppointmentId ? "border-primary ring-2 ring-primary/20" : undefined}
+                className={(paymentSuccess || bookingConfirmed) && appointment.id === paymentAppointmentId ? "border-primary ring-2 ring-primary/20" : undefined}
               >
                 <CardContent className="space-y-4">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -476,6 +484,148 @@ const MyAppointments = ({
           </div>
         )}
       </section>
+
+      <Dialog
+        open={isPaymentSuccessModalOpen}
+        onOpenChange={(open) => {
+          if (!open) setIsPaymentModalDismissed(true)
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader className="items-center text-center">
+            <span className="mx-auto mb-2 flex size-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 ring-8 ring-emerald-50">
+              {isPaymentConfirmed || !paymentVerificationQuery.isFetching ? (
+                <CheckCircle2 className="size-8" aria-hidden="true" />
+              ) : (
+                <LoaderCircle className="size-8 animate-spin" aria-hidden="true" />
+              )}
+            </span>
+            <DialogTitle className="text-xl font-bold text-slate-950">
+              {isPaymentConfirmed
+                ? "Payment Successful!"
+                : paymentVerificationQuery.isError
+                  ? "Payment Received"
+                  : "Confirming Your Payment..."}
+            </DialogTitle>
+            <DialogDescription className="text-center text-sm text-slate-600">
+              {isPaymentConfirmed
+                ? "Your appointment has been booked and payment is complete. A receipt has been sent to your email."
+                : paymentVerificationQuery.isError
+                  ? "We received your checkout redirect, but couldn't refresh the final status yet. You can check again below."
+                  : "Your online payment succeeded. We're finalizing your appointment confirmation."}
+            </DialogDescription>
+          </DialogHeader>
+
+          {paymentConfirmation && (
+            <div className="mx-5 space-y-2 rounded-xl border border-emerald-100 bg-emerald-50/70 p-4 text-sm">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-600">Doctor</span>
+                <span className="font-semibold text-slate-950">{paymentConfirmation.doctor.name}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-600">Date</span>
+                <span className="font-medium text-slate-900">
+                  {formatAppointmentDate(paymentConfirmation.schedule.startDateTime)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-600">Time</span>
+                <span className="font-medium text-slate-900">
+                  {formatAppointmentTime(paymentConfirmation)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-emerald-200/70 pt-2">
+                <span className="text-slate-600">Amount paid</span>
+                <span className="font-bold text-emerald-800">
+                  {formatFee(paymentConfirmation.doctor.appointmentFee)}
+                </span>
+              </div>
+            </div>
+          )}
+
+          <DialogFooter className="border-t pt-4 sm:justify-center">
+            {!isPaymentConfirmed && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  if (paymentAppointmentId) void paymentVerificationQuery.refetch()
+                  void refetchAppointments()
+                }}
+                disabled={appointmentsQuery.isFetching || paymentVerificationQuery.isFetching}
+              >
+                <RefreshCw className="size-4" aria-hidden="true" />
+                {appointmentsQuery.isFetching || paymentVerificationQuery.isFetching ? "Checking..." : "Refresh status"}
+              </Button>
+            )}
+            <Button
+              type="button"
+              className="w-full bg-emerald-800 text-white hover:bg-emerald-900 sm:w-auto"
+              onClick={() => setIsPaymentModalDismissed(true)}
+            >
+              View my appointments
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={isBookingConfirmedModalOpen}
+        onOpenChange={(open) => {
+          if (!open) setIsBookingModalDismissed(true)
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader className="items-center text-center">
+            <span className="mx-auto mb-2 flex size-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 ring-8 ring-emerald-50">
+              <CheckCircle2 className="size-8" aria-hidden="true" />
+            </span>
+            <DialogTitle className="text-xl font-bold text-slate-950">
+              Booking Confirmed!
+            </DialogTitle>
+            <DialogDescription className="text-center text-sm text-slate-600">
+              Your appointment slot is reserved. You can complete your payment online anytime from My Appointments.
+            </DialogDescription>
+          </DialogHeader>
+
+          {paymentConfirmation && (
+            <div className="mx-5 space-y-2 rounded-xl border border-emerald-100 bg-emerald-50/70 p-4 text-sm">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-600">Doctor</span>
+                <span className="font-semibold text-slate-950">{paymentConfirmation.doctor.name}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-600">Date</span>
+                <span className="font-medium text-slate-900">
+                  {formatAppointmentDate(paymentConfirmation.schedule.startDateTime)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-600">Time</span>
+                <span className="font-medium text-slate-900">
+                  {formatAppointmentTime(paymentConfirmation)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-emerald-200/70 pt-2">
+                <span className="text-slate-600">Consultation fee</span>
+                <span className="font-bold text-emerald-800">
+                  {formatFee(paymentConfirmation.doctor.appointmentFee)}
+                </span>
+              </div>
+            </div>
+          )}
+
+          <DialogFooter className="border-t pt-4 sm:justify-center">
+            <Button
+              type="button"
+              className="w-full bg-emerald-800 text-white hover:bg-emerald-900 sm:w-auto"
+              onClick={() => setIsBookingModalDismissed(true)}
+            >
+              View my appointments
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog
         open={reviewAppointment !== null}

@@ -39,7 +39,7 @@ export const setTokenInCookies = async (name:string,token:string,
     let maxAgeInSeconds
 
     if(name != "better-auth.session_token") {
-        const maxAgeInSeconds = getTokenSecondsRemaining(token)
+        maxAgeInSeconds = getTokenSecondsRemaining(token)
     }
 
     

@@ -172,16 +172,16 @@ const PatientDashboardContent = () => {
         </Alert>
       )}
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Patient overview">
+      <section className="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-label="Patient overview">
         {stats.map(({ title, value, description, icon: Icon }) => (
           <Card key={title} size="sm">
-            <CardContent className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-sm text-muted-foreground">{title}</p>
-                <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{description}</p>
+            <CardContent className="flex items-start justify-between gap-2 p-3 sm:items-center sm:gap-3 sm:p-4">
+              <div className="min-w-0">
+                <p className="truncate text-[13px] font-medium text-muted-foreground sm:text-sm">{title}</p>
+                <p className="mt-1 text-xl font-semibold tabular-nums sm:text-2xl">{value}</p>
+                <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{description}</p>
               </div>
-              <Icon className="size-5 shrink-0 text-primary" aria-hidden="true" />
+              <Icon className="size-4 shrink-0 text-primary sm:size-5" aria-hidden="true" />
             </CardContent>
           </Card>
         ))}

@@ -1,12 +1,10 @@
 "use client"
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { SheetTitle } from "@/components/ui/sheet";
 import { getIconComponent } from "@/lib/iconMapper";
 import { cn } from "@/lib/utils";
 import { NavSection } from "@/types/dashboard.types";
 import { UserInfo } from "@/types/user.types";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -18,29 +16,13 @@ interface DashboardMobileSidebarProps {
 }
 
 
-const DashboardMobileSidebar = ({ dashboardHome, navItems, userInfo, onNavigate }: DashboardMobileSidebarProps) => {
+const DashboardMobileSidebar = ({ navItems, userInfo, onNavigate }: DashboardMobileSidebarProps) => {
     const pathname = usePathname()
     return (
         <div className="flex h-full flex-col overflow-y-auto">
-            {/* Logo / Brand */}
-            <div className="flex h-16 items-center border-b px-4">
-                <Link href={dashboardHome} onClick={onNavigate} className="inline-flex items-center rounded-lg p-2 transition-colors hover:bg-muted/60">
-                    <Image
-                        src="/images/healora-logo.png"
-                        alt="Healora"
-                        width={200}
-                        height={53}
-                        priority
-                        className="h-auto w-40"
-                    />
-                </Link>
-            </div>
-
-            <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
-
             {/* Navigation Area  */}
 
-            <ScrollArea className="flex-1 px-3 py-4">
+            <ScrollArea className="flex-1 px-3 py-3">
                 <nav className="space-y-1">
                     {navItems.map((section, sectionId) => (
                         <div key={sectionId}>

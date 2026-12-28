@@ -67,7 +67,7 @@ const MyPrescriptions = () => {
             Review your doctor&apos;s instructions, follow-up dates, and prescription documents.
           </p>
         </div>
-        <Button render={<Link href="/dashboard/book-appointments" />} className="w-full sm:w-auto">
+        <Button render={<Link href="/dashboard/book-appointments" />} className="hidden w-full sm:inline-flex sm:w-auto">
           <CalendarPlus aria-hidden="true" />
           Book an appointment
         </Button>

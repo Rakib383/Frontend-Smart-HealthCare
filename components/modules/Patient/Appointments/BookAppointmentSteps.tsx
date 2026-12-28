@@ -16,6 +16,7 @@ import {
   Check,
   Clock,
   CreditCard,
+  LoaderCircle,
   MapPin,
   Search,
   Star,
@@ -32,6 +33,31 @@ import {
   isSlotHeldByOther,
   type PaymentChoice,
 } from "./appointmentBooking.utils"
+
+const getDoctorSpecialtyTitles = (doctor: IDoctor): string[] =>
+  [
+    ...new Set(
+      (doctor.specialties ?? []).flatMap((entry) => {
+        if (typeof entry === "string") return entry.trim() ? [entry.trim()] : []
+        const specialty = entry.specialty
+        const title =
+          entry.title ??
+          entry.specialtyName ??
+          entry.name ??
+          (typeof specialty === "object" ? specialty?.title : specialty)
+        return typeof title === "string" && title.trim() ? [title.trim()] : []
+      }),
+    ),
+  ]
+
+const formatDoctorRole = (doctor: IDoctor): string => {
+  const baseRole = doctor.designation || doctor.qualification || ""
+  const specialties = getDoctorSpecialtyTitles(doctor)
+  if (baseRole && specialties.length > 0) {
+    return `${baseRole} (${specialties.join(", ")})`
+  }
+  return specialties.join(", ") || baseRole
+}
 
 const DoctorChoice = ({
   doctor,
@@ -70,8 +96,8 @@ const DoctorChoice = ({
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="font-semibold">{doctor.name}</p>
-              <p className="mt-0.5 truncate text-sm text-muted-foreground">
-                {doctor.designation || doctor.qualification}
+              <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">
+                {formatDoctorRole(doctor)}
               </p>
             </div>
             {selected && (
@@ -148,6 +174,7 @@ export const DoctorSelectionStep = ({
             doctor.designation,
             doctor.qualification,
             doctor.currentWorkingPlace,
+            ...getDoctorSpecialtyTitles(doctor),
           ].some((value) => value?.toLowerCase().includes(query)),
       )
       .sort((left, right) => right.averageRating - left.averageRating)
@@ -157,7 +184,9 @@ export const DoctorSelectionStep = ({
     <Card>
       <CardHeader>
         <CardTitle className="text-xl">Choose a doctor</CardTitle>
-        <CardDescription>Search active doctors, then continue to available times.</CardDescription>
+        <CardDescription className="hidden sm:block">
+          Search active doctors, then continue to available times.
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="relative">
@@ -420,6 +449,7 @@ export const TimeSlotSelectionStep = ({
 
 interface PaymentReviewStepProps {
   isLoading: boolean
+  isRedirecting?: boolean
   selectedDoctor?: IDoctor
   selectedSlot?: IDoctorSchedule
   isSlotTaken: boolean
@@ -433,6 +463,7 @@ interface PaymentReviewStepProps {
 
 export const PaymentReviewStep = ({
   isLoading,
+  isRedirecting = false,
   selectedDoctor,
   selectedSlot,
   isSlotTaken,
@@ -443,7 +474,29 @@ export const PaymentReviewStep = ({
   onBack,
   onConfirm,
 }: PaymentReviewStepProps) => {
-  const canBook = Boolean(selectedDoctor && selectedSlot && !isBooking)
+  const canBook = Boolean(selectedDoctor && selectedSlot && !isBooking && !isRedirecting)
+
+  if (isRedirecting) {
+    return (
+      <Card>
+        <CardContent className="flex flex-col items-center justify-center gap-3 py-14 text-center">
+          <LoaderCircle className="size-8 animate-spin text-emerald-700" aria-hidden="true" />
+          <div className="space-y-1">
+            <h2 className="text-lg font-semibold">
+              {paymentChoice === "PAY_NOW"
+                ? "Redirecting to secure payment..."
+                : "Booking confirmed! Redirecting..."}
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              {paymentChoice === "PAY_NOW"
+                ? "Please wait while we open Stripe checkout."
+                : "Taking you to My Appointments."}
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+    )
+  }
 
   return (
     <Card>

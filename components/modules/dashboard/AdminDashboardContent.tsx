@@ -88,7 +88,7 @@ const AdminDashboardContent = () => {
             </Button>
         </section>
 
-        <section className="grid gap-4 sm:grid-cols-2" aria-label="Platform statistics">
+        <section className="grid grid-cols-2 gap-3 sm:gap-4" aria-label="Platform statistics">
             <StatsCard
                 title="Total Appointments"
                 value={data?.appointmentCount ?? 0}

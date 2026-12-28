@@ -87,7 +87,7 @@ export default async function ConsultationDoctorByIdPage({
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <PublicNavbar />
 
-      <main className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
+      <main className="mx-auto max-w-[1200px] px-4 py-4 sm:px-6 sm:py-10 lg:px-8 lg:py-16">
         <Link
           href="/#doctors"
           className="inline-flex items-center gap-2 text-sm font-semibold text-teal-700 transition-colors hover:text-teal-800"
@@ -96,7 +96,7 @@ export default async function ConsultationDoctorByIdPage({
           Back to Doctors
         </Link>
 
-        <div className="mt-6 grid gap-8 lg:mt-10 lg:grid-cols-[1.2fr_0.9fr]">
+        <div className="mt-4 grid gap-6 sm:mt-6 sm:gap-8 lg:mt-10 lg:grid-cols-[1.2fr_0.9fr]">
           <div className="space-y-6">
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8 lg:p-10">
               <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
