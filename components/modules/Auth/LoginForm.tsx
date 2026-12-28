@@ -31,6 +31,7 @@ const LoginForm = ({ redirectPath }: LoginFormParams) => {
     const [serverError, setServerError] = useState<string | null>(null)
     const [showPassword, setShowPassword] = useState(false)
     const [credentialsOpen, setCredentialsOpen] = useState(false)
+    const [isRedirecting, setIsRedirecting] = useState(false)
 
     const testCredentials = [
         {
@@ -65,6 +66,7 @@ const LoginForm = ({ redirectPath }: LoginFormParams) => {
         },
 
         onSubmit: async ({ value }) => {
+            if (isRedirecting) return
             setServerError(null)
             try {
                 const result = await mutateAsync(value)
@@ -74,6 +76,7 @@ const LoginForm = ({ redirectPath }: LoginFormParams) => {
                     return
                 }
 
+                setIsRedirecting(true)
                 router.replace(result.redirectTo)
 
             } catch {
@@ -210,8 +213,9 @@ const LoginForm = ({ redirectPath }: LoginFormParams) => {
                         {
                             ([canSubmit, isSubmitting]) => (
                                 <AppSubmitButton
-                                    isPending={isSubmitting || isPending} pendingLabel="Logging In..."
-                                    disabled={!canSubmit}
+                                    isPending={isSubmitting || isPending || isRedirecting}
+                                    pendingLabel={isRedirecting ? "Redirecting..." : "Logging In..."}
+                                    disabled={!canSubmit || isRedirecting}
                                     className="h-11 bg-emerald-800 text-white hover:bg-emerald-900"
                                 >
                                     Log In
@@ -240,18 +244,18 @@ const LoginForm = ({ redirectPath }: LoginFormParams) => {
                 </div>
 
                 <Button
+                    type="button"
                     variant="outline"
+                    disabled={isPending || isRedirecting}
                     className="w-full border-slate-300 text-slate-800 hover:border-emerald-700 hover:bg-emerald-50"
                     onClick={() => {
-
+                        if (isPending || isRedirecting) return
+                        setIsRedirecting(true)
                         const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
-
                         window.location.href = `${baseUrl}/auth/login/google`
-
                     }}
                 >
-
-                    Sign In With Google
+                    {isRedirecting ? "Redirecting..." : "Sign In With Google"}
                 </Button>
 
 

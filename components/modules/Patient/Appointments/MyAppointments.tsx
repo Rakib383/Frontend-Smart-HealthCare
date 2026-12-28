@@ -103,6 +103,7 @@ const MyAppointments = ({
   const [reviewError, setReviewError] = useState("")
   const [isPaymentModalDismissed, setIsPaymentModalDismissed] = useState(false)
   const [isBookingModalDismissed, setIsBookingModalDismissed] = useState(false)
+  const [isRedirectingPayment, setIsRedirectingPayment] = useState(false)
   const paymentConfirmationStartedAt = useRef<number | null>(null)
   useEffect(() => {
     paymentConfirmationStartedAt.current = paymentSuccess ? Date.now() : null
@@ -228,9 +229,13 @@ const MyAppointments = ({
         setPaymentError(result.message || "A payment link is not available right now.")
         return
       }
+      setIsRedirectingPayment(true)
       window.location.assign(result.data.paymentUrl)
     },
-    onError: (error) => setPaymentError(getErrorMessage(error)),
+    onError: (error) => {
+      setIsRedirectingPayment(false)
+      setPaymentError(getErrorMessage(error))
+    },
   })
 
   const summary = [
@@ -442,14 +447,19 @@ const MyAppointments = ({
                       <Button
                         type="button"
                         size="sm"
-                        disabled={paymentMutation.isPending}
+                        disabled={paymentMutation.isPending || isRedirectingPayment}
                         onClick={() => {
+                          if (paymentMutation.isPending || isRedirectingPayment) return
                           setPaymentError("")
                           paymentMutation.mutate(appointment.id)
                         }}
                       >
                         <CreditCard aria-hidden="true" />
-                        {paymentMutation.isPending ? "Starting checkout..." : "Pay online"}
+                        {isRedirectingPayment
+                          ? "Redirecting..."
+                          : paymentMutation.isPending
+                            ? "Starting checkout..."
+                            : "Pay online"}
                       </Button>
                     </div>
                   )}

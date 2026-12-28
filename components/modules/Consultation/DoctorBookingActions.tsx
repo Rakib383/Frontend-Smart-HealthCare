@@ -76,6 +76,7 @@ export default function DoctorBookingActions({
   )
   const [page, setPage] = useState(0)
   const [isReserving, setIsReserving] = useState(false)
+  const [isRedirecting, setIsRedirecting] = useState(false)
   const [bookingError, setBookingError] = useState("")
 
   const hasAvailableSlots = availableSlots.length > 0
@@ -97,9 +98,10 @@ export default function DoctorBookingActions({
   const isNonPatientUser = isLoggedIn && userRole !== "PATIENT"
 
   const handleBookAppointment = async () => {
-    if (isNonPatientUser || !hasSelectableSlots || !currentSelection || isReserving) return
+    if (isNonPatientUser || !hasSelectableSlots || !currentSelection || isReserving || isRedirecting) return
 
     if (!isLoggedIn) {
+      setIsRedirecting(true)
       const redirectPath = `/dashboard/book-appointments?${new URLSearchParams({
         doctorId,
         scheduleId: currentSelection,
@@ -113,9 +115,9 @@ export default function DoctorBookingActions({
     if (userRole === "PATIENT") {
       setIsReserving(true)
       const result = await reserveAvailableDoctorSchedule(doctorId, currentSelection)
-      setIsReserving(false)
 
       if (!result.success) {
+        setIsReserving(false)
         setBookingError(getSlotReservationErrorMessage(result.message, result.statusCode))
         await queryClient.invalidateQueries({
           queryKey: getAvailableDoctorSchedulesQueryKey(doctorId),
@@ -124,6 +126,7 @@ export default function DoctorBookingActions({
       }
     }
 
+    setIsRedirecting(true)
     const params = new URLSearchParams({ doctorId, scheduleId: currentSelection })
     router.push(`/dashboard/book-appointments?${params.toString()}`)
   }
@@ -275,11 +278,11 @@ export default function DoctorBookingActions({
         ) : null}
         <button
           type="button"
-          disabled={!currentSelection || hasLoadError || isReserving || isNonPatientUser}
+          disabled={!currentSelection || hasLoadError || isReserving || isRedirecting || isNonPatientUser}
           onClick={() => void handleBookAppointment()}
           className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
         >
-          {isReserving ? "Reserving slot..." : "Book Appointment"}
+          {isRedirecting ? "Redirecting..." : isReserving ? "Reserving slot..." : "Book Appointment"}
           <ArrowRight className="size-4" aria-hidden="true" />
         </button>
         {!isLoggedIn && hasAvailableSlots && !hasLoadError ? (

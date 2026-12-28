@@ -19,6 +19,7 @@ export default function RegisterForm() {
     const [showPassword, setShowPassword] = useState(false)
     const [showConfirmPassword, setShowConfirmPassword] = useState(false)
     const [submitError, setSubmitError] = useState<string | null>(null)
+    const [isRedirecting, setIsRedirecting] = useState(false)
     const { mutateAsync, isPending } = useMutation({ mutationFn: registerPatientAction })
 
     const form = useForm({
@@ -29,6 +30,7 @@ export default function RegisterForm() {
             confirmPassword: "",
         },
         onSubmit: async ({ value }) => {
+            if (isRedirecting) return
             setSubmitError(null)
             const result = await mutateAsync(value)
             if (!result.success) {
@@ -36,6 +38,7 @@ export default function RegisterForm() {
                 return
             }
 
+            setIsRedirecting(true)
             router.push(`/verify-email?email=${encodeURIComponent(value.email.trim())}`)
         },
     })
@@ -150,9 +153,9 @@ export default function RegisterForm() {
                         <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
                             {([canSubmit, isSubmitting]) => (
                                 <AppSubmitButton
-                                    isPending={isSubmitting || isPending}
-                                    pendingLabel="Creating account..."
-                                    disabled={!canSubmit}
+                                    isPending={isSubmitting || isPending || isRedirecting}
+                                    pendingLabel={isRedirecting ? "Redirecting..." : "Creating account..."}
+                                    disabled={!canSubmit || isRedirecting}
                                     className="h-11 bg-emerald-800 text-white hover:bg-emerald-900"
                                 >
                                     Create account

@@ -23,18 +23,33 @@ export async function proxy(request: NextRequest) {
         const { pathname } = request.nextUrl; // eg /dashboard, /admin/dashboard, /doctor/dashboard
         const accessToken = request.cookies.get("accessToken")?.value;
         const refreshToken = request.cookies.get("refreshToken")?.value;
+        const sessionToken = request.cookies.get("better-auth.session_token")?.value;
 
         const decodedAccessToken = accessToken && jwtUtils.verifyToken(accessToken, process.env.JWT_ACCESS_SECRET as string).data;
 
-        const isValidAccessToken = accessToken && jwtUtils.verifyToken(accessToken, process.env.JWT_ACCESS_SECRET as string).success;
+        const isValidAccessToken = Boolean(
+            accessToken
+            && sessionToken
+            && decodedAccessToken
+            && decodedAccessToken.emailVerified !== false
+        );
+
+        const routerOwner = getRouteOwner(pathname);
+
+        // If an unverified accessToken cookie exists from an older session, redirect straight to verify-email
+        if (decodedAccessToken && decodedAccessToken.emailVerified === false && pathname !== "/verify-email" && routerOwner !== null) {
+            const verifyEmailUrl = new URL("/verify-email", request.url);
+            if (typeof decodedAccessToken.email === "string") {
+                verifyEmailUrl.searchParams.set("email", decodedAccessToken.email);
+            }
+            return NextResponse.redirect(verifyEmailUrl);
+        }
 
         let userRole: UserRole | null = null;
 
         if (decodedAccessToken) {
             userRole = decodedAccessToken.role as UserRole;
         }
-
-        const routerOwner = getRouteOwner(pathname);
 
         const unifySuperAdminAndAdminRole = userRole === "SUPER_ADMIN" ? "ADMIN" : userRole;
 
@@ -48,7 +63,7 @@ export async function proxy(request: NextRequest) {
         }
 
         //proactively refresh token if refresh token exists and access token is expired or about to expire
-        if (isValidAccessToken && refreshToken && (await isTokenExpiringSoon(accessToken))) {
+        if (isValidAccessToken && accessToken && refreshToken && (await isTokenExpiringSoon(accessToken))) {
             const requestHeaders = new Headers(request.headers);
 
             const response = NextResponse.next({

@@ -22,14 +22,13 @@ export function useLogout() {
 
             window.location.replace("/")
         } catch (error: unknown) {
+            setIsPending(false)
             const message = error instanceof Error ? error.message : "Please try again."
             toast.add({
                 title: "Logout could not be completed",
                 description: message,
                 type: "error",
             })
-        } finally {
-            setIsPending(false)
         }
     }
 

@@ -296,6 +296,7 @@ const BookAppointment = ({initialDoctorId = "",initialScheduleId = "",currentUse
           onPaymentChoiceChange={setPaymentChoice}
           onBack={() => goToStep(2)}
           onConfirm={() => {
+            if (bookingMutation.isPending || isRedirecting) return
             setBookingError("")
             bookingMutation.mutate()
           }}
