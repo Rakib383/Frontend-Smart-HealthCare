@@ -47,7 +47,7 @@ const AIAssistantWidget = () => {
       id: 0,
       role: "assistant",
       content:
-        "Hi! I’m your Healora assistant. Ask me about doctors, specialties, or using the platform.",
+        "Hi! I’m your Healora assistant. I can help you find doctors, explore specialties, and navigate the platform.",
     },
   ])
   const nextMessageId = useRef(1)

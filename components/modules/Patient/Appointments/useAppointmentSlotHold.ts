@@ -60,34 +60,37 @@ export const useAppointmentSlotHold = ({
 
   const reserveSlot = useCallback(async (doctorId: string, scheduleId: string) => {
     setIsReserving(true)
-    const result = await reserveAvailableDoctorSchedule(doctorId, scheduleId)
-    setIsReserving(false)
+    try {
+      const result = await reserveAvailableDoctorSchedule(doctorId, scheduleId)
 
-    if (!result.success) {
-      await queryClient.invalidateQueries({
+      if (!result.success) {
+        await queryClient.invalidateQueries({
+          queryKey: getAvailableDoctorSchedulesQueryKey(doctorId),
+        })
+        return {
+          success: false as const,
+          message: getSlotReservationErrorMessage(result.message, result.statusCode),
+        }
+      }
+
+      const previousHold = activeHoldRef.current
+      const ttlSeconds = result.data.expiresInSeconds || DEFAULT_SLOT_HOLD_TTL_SECONDS
+      activeHoldRef.current = { doctorId, scheduleId }
+      setHoldExpiresAt(getHoldExpiryTimestamp(ttlSeconds))
+      setRemainingSeconds(ttlSeconds)
+
+      if (previousHold && (previousHold.doctorId !== doctorId || previousHold.scheduleId !== scheduleId)) {
+        void releaseAvailableDoctorSchedule(previousHold.doctorId, previousHold.scheduleId)
+      }
+
+      void queryClient.invalidateQueries({
         queryKey: getAvailableDoctorSchedulesQueryKey(doctorId),
       })
-      return {
-        success: false as const,
-        message: getSlotReservationErrorMessage(result.message, result.statusCode),
-      }
+
+      return { success: true as const }
+    } finally {
+      setIsReserving(false)
     }
-
-    const previousHold = activeHoldRef.current
-    const ttlSeconds = result.data.expiresInSeconds || DEFAULT_SLOT_HOLD_TTL_SECONDS
-    activeHoldRef.current = { doctorId, scheduleId }
-    setHoldExpiresAt(getHoldExpiryTimestamp(ttlSeconds))
-    setRemainingSeconds(ttlSeconds)
-
-    if (previousHold && (previousHold.doctorId !== doctorId || previousHold.scheduleId !== scheduleId)) {
-      await releaseAvailableDoctorSchedule(previousHold.doctorId, previousHold.scheduleId)
-    }
-
-    await queryClient.invalidateQueries({
-      queryKey: getAvailableDoctorSchedulesQueryKey(doctorId),
-    })
-
-    return { success: true as const }
   }, [queryClient])
 
   useEffect(() => {
