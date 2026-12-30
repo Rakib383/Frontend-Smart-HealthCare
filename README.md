@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# <img src="./app/icon.png" alt="Healora" width="32" align="absmiddle" /> Healora — Smart Healthcare Platform
 
-## Getting Started
+An AI-powered healthcare platform connecting patients, doctors, and administrators through smart appointment booking, doctor discovery, digital healthcare management, and AI assistance.
 
-First, run the development server:
+- 🔗 **Live Demo:** https://smart-healthcare-henna.vercel.app
+- 🔗 **Backend Repository:** https://github.com/Rakib383/Healora-Backend
+
+## ✨ Key Features
+
+- **AI Healthcare Assistant:** Find doctors through natural-language queries using an AI-powered RAG system.
+- **Smart Appointment Booking:** View available slots, reserve appointments temporarily, and track live reservation status.
+- **Doctor Discovery:** Search and filter verified doctors by name, specialty, qualification, workplace, and more.
+- **Patient Dashboard:** Manage appointments, payments, health records, prescriptions, and doctor reviews.
+- **Doctor Dashboard:** Manage schedules, appointments, prescriptions, and patient reviews.
+- **Admin Dashboard:** Manage users, doctors, specialties, appointments, payments, and platform operations.
+
+## 🔐 Authentication & Security
+
+- Email/password authentication with OTP verification.
+- Google OAuth integration.
+- Password reset functionality.
+- Secure session management using `HttpOnly` cookies.
+- Role-based access control for Patients, Doctors, Admins, and Super Admins.
+- Protected routes and automatic token refresh.
+
+## 🧰 Tech Stack
+
+| Category | Technologies |
+| :--- | :--- |
+| Framework | Next.js 16, React 19 |
+| Language | TypeScript |
+| Data Fetching | TanStack Query, Axios |
+| Forms & Validation | TanStack Form, Zod |
+| Package Manager | pnpm |
+
+## ⚙️ Getting Started
+
+### Prerequisites
+
+- Node.js 20+
+- pnpm 10+
+- Running [Healora Backend](https://github.com/Rakib383/Healora-Backend)
+
+### Installation
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/Rakib383/Frontend-Smart-HealthCare.git
+cd Frontend-Smart-HealthCare
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Environment Variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Create a `.env.local` file:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```env
+NEXT_PUBLIC_API_BASE_URL=http://localhost:5000/api/v1
+JWT_ACCESS_SECRET=your_jwt_access_secret
+```
 
-## Learn More
+> `JWT_ACCESS_SECRET` must match the backend's `ACCESS_TOKEN_SECRET`.
 
-To learn more about Next.js, take a look at the following resources:
+### Run Locally
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+pnpm dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Deploy on Vercel
+## 📜 Available Scripts
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Command | Description |
+| :--- | :--- |
+| `pnpm dev` | Start development server |
+| `pnpm build` | Build production application |
+| `pnpm start` | Start production server |
+| `pnpm lint` | Run ESLint |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+<p align="center">
+  <strong>Healora — Making Healthcare Management Smarter.</strong>
+</p>
