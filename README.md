@@ -2,7 +2,7 @@
 
 An AI-powered healthcare platform connecting patients, doctors, and administrators through smart appointment booking, doctor discovery, digital healthcare management, and AI assistance.
 
-- 🔗 **Live Demo:** https://smart-healthcare-henna.vercel.app
+- 🔗 **Live Demo:** https://healora-smart-healthcare.vercel.app
 - 🔗 **Backend Repository:** https://github.com/Rakib383/Healora-Backend
 
 ## ✨ Key Features
