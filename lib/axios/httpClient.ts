@@ -1,9 +1,9 @@
 
 import { ApiResponse } from "@/types/api.types";
 import axios from "axios"
-import { isTokenExpiringSoon } from "../tokenUtils";
+import { isTokenExpiringSoon, setTokenInCookies } from "../tokenUtils";
 import { cookies, headers } from "next/headers";
-import { getNewTokensWithRefreshToken } from "@/services/auth.services";
+import { requestNewTokensWithRefreshToken, type RefreshedTokens } from "@/services/auth.services";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -12,23 +12,43 @@ if (!API_BASE_URL) {
 }
 
 
-async function tryRefreshToken(accessToken: string, refreshToken: string): Promise<void> {
-    if (!isTokenExpiringSoon(accessToken)) {
-        return;
+async function tryRefreshToken(
+    accessToken: string,
+    refreshToken: string,
+    sessionToken: string,
+): Promise<RefreshedTokens | null> {
+    if (!(await isTokenExpiringSoon(accessToken))) {
+        return null;
     }
 
     const requestHeader = await headers()
 
-    if (requestHeader.get("x-refresh-token") === "1") {
-        return;
+    if (requestHeader.get("x-token-refreshed") === "1") {
+        return null;
     }
 
     try {
+        const result = await requestNewTokensWithRefreshToken(refreshToken, sessionToken);
 
-        await getNewTokensWithRefreshToken(refreshToken);
+        if (!result.ok || !result.tokens) {
+            return null;
+        }
+
+        try {
+            await setTokenInCookies("accessToken", result.tokens.accessToken);
+            await setTokenInCookies("refreshToken", result.tokens.refreshToken);
+
+            if (result.tokens.sessionToken) {
+                await setTokenInCookies("better-auth.session_token", result.tokens.sessionToken, 24 * 60 * 60);
+            }
+        } catch {
+            // cookies().set() is disallowed during Server Component renders; still use refreshed tokens for this request
+        }
+
+        return result.tokens;
     } catch (error) {
         console.error("Error refreshing token in http client:", error);
-
+        return null;
     }
 
 }
@@ -38,12 +58,28 @@ const axiosInstance = async () => {
     const cookieStore = await cookies();
     const accessToken = cookieStore.get("accessToken")?.value;
     const refreshToken = cookieStore.get("refreshToken")?.value;
+    const sessionToken = cookieStore.get("better-auth.session_token")?.value;
 
-    if (accessToken && refreshToken) {
-        await tryRefreshToken(accessToken, refreshToken);
+    let refreshedTokens: RefreshedTokens | null = null;
+
+    if (accessToken && refreshToken && sessionToken) {
+        refreshedTokens = await tryRefreshToken(accessToken, refreshToken, sessionToken);
     }
 
-    const cookieHeader = cookieStore.getAll().map(cookie => `${cookie.name}=${cookie.value}`).join("; ");
+    const cookieMap = new Map(cookieStore.getAll().map((cookie) => [cookie.name, cookie.value]));
+
+    if (refreshedTokens) {
+        cookieMap.set("accessToken", refreshedTokens.accessToken);
+        cookieMap.set("refreshToken", refreshedTokens.refreshToken);
+
+        if (refreshedTokens.sessionToken) {
+            cookieMap.set("better-auth.session_token", refreshedTokens.sessionToken);
+        }
+    }
+
+    const cookieHeader = Array.from(cookieMap.entries())
+        .map(([name, value]) => `${name}=${value}`)
+        .join("; ");
 
 
 

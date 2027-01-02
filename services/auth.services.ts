@@ -16,50 +16,109 @@ if (!BASE_API_URL) {
     throw new Error("NEXT_PUBLIC_API_BASE_URL is not defined");
 }
 
-export async function getNewTokensWithRefreshToken(refreshToken: string): Promise<boolean> {
+export interface RefreshedTokens {
+    accessToken: string;
+    refreshToken: string;
+    sessionToken?: string;
+}
+
+export interface RefreshTokenResult {
+    ok: boolean;
+    status: number;
+    tokens: RefreshedTokens | null;
+}
+
+export async function requestNewTokensWithRefreshToken(
+    refreshToken: string,
+    sessionToken?: string,
+): Promise<RefreshTokenResult> {
     try {
+        let resolvedSessionToken = sessionToken;
+
+        if (!resolvedSessionToken) {
+            const cookieStore = await cookies();
+            resolvedSessionToken = cookieStore.get("better-auth.session_token")?.value;
+        }
+
+        if (!refreshToken || !resolvedSessionToken) {
+            return { ok: false, status: 401, tokens: null };
+        }
+
         const res = await fetch(`${BASE_API_URL}/auth/refresh-token`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                Cookie: `refreshToken=${refreshToken}`
-            }
+                Cookie: `refreshToken=${refreshToken}; better-auth.session_token=${resolvedSessionToken}`,
+            },
+            cache: "no-store",
         });
 
         if (!res.ok) {
-            return false;
+            return { ok: false, status: res.status, tokens: null };
         }
 
-        const { data } = await res.json();
+        const payload = await res.json();
+        const data = isRecord(payload) && isRecord(payload.data) ? payload.data : null;
 
-        const { accessToken, refreshToken: newRefreshToken, token } = data;
+        const accessToken = typeof data?.accessToken === "string" ? data.accessToken : "";
+        const newRefreshToken = typeof data?.refreshToken === "string" ? data.refreshToken : "";
+        const newSessionToken =
+            typeof data?.sessionToken === "string"
+                ? data.sessionToken
+                : typeof data?.token === "string"
+                    ? data.token
+                    : undefined;
 
-        if (accessToken) {
-            await setTokenInCookies("accessToken", accessToken);
+        if (!accessToken || !newRefreshToken) {
+            return { ok: false, status: res.status, tokens: null };
         }
 
-        if (newRefreshToken) {
-            await setTokenInCookies("refreshToken", newRefreshToken);
-        }
-
-        if (token) {
-            await setTokenInCookies("better-auth.session_token", token, 24 * 60 * 60); // 1 day in seconds
-        }
-
-        return true;
+        return {
+            ok: true,
+            status: res.status,
+            tokens: {
+                accessToken,
+                refreshToken: newRefreshToken,
+                sessionToken: newSessionToken,
+            },
+        };
     } catch (error) {
         console.error("Error refreshing token:", error);
-        return false;
+        return { ok: false, status: 0, tokens: null };
     }
 }
 
-export async function getUserInfo() {
+export async function getNewTokensWithRefreshToken(
+    refreshToken: string,
+    sessionToken?: string,
+): Promise<boolean> {
+    const result = await requestNewTokensWithRefreshToken(refreshToken, sessionToken);
+
+    if (!result.ok || !result.tokens) {
+        return false;
+    }
+
+    try {
+        await setTokenInCookies("accessToken", result.tokens.accessToken);
+        await setTokenInCookies("refreshToken", result.tokens.refreshToken);
+
+        if (result.tokens.sessionToken) {
+            await setTokenInCookies("better-auth.session_token", result.tokens.sessionToken, 24 * 60 * 60);
+        }
+    } catch {
+        // cookies().set() is disallowed during Server Component renders; middleware handles cookie persistence
+    }
+
+    return true;
+}
+
+export async function getUserInfo(overrideTokens?: { accessToken?: string; sessionToken?: string }) {
     try {
         const cookieStore = await cookies();
-        const accessToken = cookieStore.get("accessToken")?.value;
-        const sessionToken = cookieStore.get("better-auth.session_token")?.value
+        const accessToken = overrideTokens?.accessToken ?? cookieStore.get("accessToken")?.value;
+        const sessionToken = overrideTokens?.sessionToken ?? cookieStore.get("better-auth.session_token")?.value;
 
-        if (!accessToken) {
+        if (!accessToken || !sessionToken) {
             return null;
         }
 
@@ -68,7 +127,8 @@ export async function getUserInfo() {
             headers: {
                 "Content-Type": "application/json",
                 Cookie: `accessToken=${accessToken}; better-auth.session_token=${sessionToken}`
-            }
+            },
+            cache: "no-store",
         });
 
         if (!res.ok) {
